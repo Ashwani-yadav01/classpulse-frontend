@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "primary-container": "#d97745", "on-error": "#ffffff", "text-primary": "#242321", "on-secondary-fixed-variant": "#793018", "on-secondary-container": "#772f17", "surface-container-lowest": "#ffffff", "surface-container": "#f3ede5", "error-container": "#ffdad6", "surface-bright": "#fff8f1", "outline": "#887269", "surface-container-high": "#ede7e0", "background-secondary": "#F3EFE6", "surface": "#FFFFFF", "on-surface": "#1d1b17", "surface-container-highest": "#e8e2da", "on-tertiary": "#ffffff", "secondary-container": "#ff9878", "error": "#C65C55", "on-surface-variant": "#55433b", "success": "#54866A", "secondary": "#97472d", "outline-variant": "#dbc1b6", "on-tertiary-fixed-variant": "#513e6b", "on-primary-fixed-variant": "#7a3000", "inverse-surface": "#33302b", "surface-tint": "#994618", "inverse-on-surface": "#f6f0e8", "secondary-fixed-dim": "#ffb59e", "tertiary": "#695584", "surface-container-low": "#f9f3eb", "tertiary-fixed-dim": "#d4bdf2", "on-secondary-fixed": "#3a0b00", "surface-variant": "#e8e2da", "primary": "#994618", "primary-fixed-dim": "#ffb694", "on-secondary": "#ffffff", "background-primary": "#FAF8F3", "on-primary-container": "#4d1b00", "inverse-primary": "#ffb694", "surface-dim": "#dfd9d2", "border-neutral": "#E8E2D8", "on-tertiary-fixed": "#24123d", "secondary-fixed": "#ffdbd0", "background": "#fff8f1", "text-secondary": "#77736D", "on-primary-fixed": "#351000", "on-background": "#1d1b17", "tertiary-container": "#9e88ba", "on-tertiary-container": "#33214c", "warning": "#D69A42", "on-primary": "#ffffff", "tertiary-fixed": "#eddcff", "on-error-container": "#93000a", "primary-fixed": "#ffdbcc" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin": "2.5rem", "margin-mobile": "1rem", "space-xl": "2.5rem", "space-xs": "0.25rem", "gutter": "1.5rem", "space-md": "1rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "gutter-mobile": "1rem" }, fontFamily: { "label-sm": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Manrope"], "headline-sm": ["Manrope"], "headline-md": ["Manrope"], "label-md": ["Plus Jakarta Sans"], "headline-lg": ["Manrope"], "body-md": ["Plus Jakarta Sans"], "display-mobile": ["Manrope"], "body-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "display": ["Manrope"] }, fontSize: { "label-sm": ["0.6875rem", { "lineHeight": "0.875rem", "letterSpacing": "0.04em", "fontWeight": "600" }], "label-lg": ["0.875rem", { "lineHeight": "1.25rem", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-lg-mobile": ["2rem", { "lineHeight": "2.5rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "headline-sm": ["1.25rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["1.75rem", { "lineHeight": "2.25rem", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-md": ["0.75rem", { "lineHeight": "1rem", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-lg": ["2.5rem", { "lineHeight": "3rem", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["1rem", { "lineHeight": "1.5rem", "letterSpacing": "0", "fontWeight": "400" }], "display-mobile": ["2.5rem", { "lineHeight": "3rem", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["0.875rem", { "lineHeight": "1.375rem", "letterSpacing": "0.005em", "fontWeight": "400" }], "body-lg": ["1.125rem", { "lineHeight": "1.75rem", "letterSpacing": "-0.005em", "fontWeight": "400" }], "display": ["3.5rem", { "lineHeight": "4rem", "letterSpacing": "-0.03em", "fontWeight": "700" }] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#FAF8F3;}body{overscroll-behavior:none;color:#242321;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-background-primary font-body-md text-body-md flex flex-col min-h-screen text-text-primary"><header class="fixed top-0 w-full z-50 pt-safe bg-background-primary/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(36,35,33,0.04)]"><div class="h-16 px-space-md flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><img alt="ClassPulse Logo" class="h-8 w-auto object-contain shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrC2YjCP-W2Z-yOEJuQRn4ys_NSVbiD03C5EWa4knYaQSM61vH9G7y3unQXVrDLNRomm9li6NbWin9HREA_wVZJPMitZbdGqU4SDyLq4pYPXNXcDC_Q_cptELPGEWn1dSsKqJrQeFXiEa1A594b0eWzKq61PFTOElntbZ0Ny74bHMsO3PBoB8lObyyHRm4tmTbS7kHU5kVlbDk1l3RP9YH6lL4ipgQkadiSrYhdhodzC"/><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm font-bold tracking-tight text-text-primary leading-none truncate">ClassPulse</span><span class="font-label-sm text-label-sm text-text-secondary truncate mt-0.5">Student Join</span></div></div><div class="flex items-center gap-space-sm shrink-0"><button class="min-h-[44px] min-w-[44px] px-space-sm flex items-center justify-center gap-space-xs rounded-full bg-background-secondary text-primary-container font-label-sm text-label-sm transition-colors hover:bg-surface-container" type="button"><span class="material-symbols-outlined text-[16px]">school</span><span class="font-semibold">Teacher</span></button><div class="flex items-center justify-center min-h-[44px] min-w-[44px]"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-primary-container/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3oAU3MP4C68SHMaaMzEN4TDeuDxAIfKLGoUB4bGYyzcMqSFr2SX3c9o6OlUTt3d3FXqcqGnUXk73BF6UjZUop7Nrq8i_979FCU1xITw0E2fICCSanQ-DDgYbyRBcdfOHaY52ZSMpaPnyNw3vrbueY8ehMQAgWCZZ-JTrqoz9bpbaEy5C_JrJMRavxUof5KYpJXTTinSg82NBvJRa7Wwyh2RIVcxztwFS_SPVIBh8"/></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-24 px-space-md bg-background-primary flex-1"><div class="flex flex-col w-full gap-space-lg">
+<!-- Status & Session Banner (Tactile Warm Header Module) -->
+<div class="flex items-center justify-between bg-surface-container rounded-xl p-space-md shadow-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative flex items-center justify-center w-8 h-8 rounded-full bg-surface shadow-sm shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[18px]">sensors</span>
+<span class="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-success"></span>
+</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-success">Live Stream</span>
+<span class="text-text-secondary">•</span>
+<span class="font-label-sm text-label-sm text-text-secondary truncate">Room Hall B</span>
+</div>
+<span class="font-headline-sm text-headline-sm font-bold text-text-primary truncate">PHYS 201 • Prof. Aris</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs bg-surface px-space-sm py-1.5 rounded-full shadow-sm shrink-0">
+<div class="w-6 h-6 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-label-sm text-label-sm font-bold">
+        MS
+      </div>
+<span class="font-label-md text-label-md font-semibold text-text-primary">Maya S.</span>
+</div>
+</div>
+<!-- Interactive State Selector (Allows effortless switching between Join View and Active Class Participation) -->
+<div class="flex items-center justify-between bg-background-secondary p-1 rounded-xl shadow-inner">
+<button class="flex-1 py-2 px-space-sm rounded-lg font-label-md text-label-md font-semibold transition-all text-text-secondary" id="tab-join" onclick="switchState('join')" type="button">
+      Session Entry
+    </button>
+<button class="flex-1 py-2 px-space-sm rounded-lg font-label-md text-label-md font-semibold transition-all bg-surface text-primary-container shadow-sm flex items-center justify-center gap-1.5" id="tab-live" onclick="switchState('live')" type="button">
+<span class="w-2 h-2 rounded-full bg-success"></span>
+      Active Poll (Live)
+    </button>
+</div>
+<!-- SECTION 1: FRICTIONLESS JOIN EXPERIENCE CARD -->
+<div class="hidden flex flex-col gap-space-md" id="panel-join">
+<div class="bg-surface rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary-container">No Account Required</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-text-primary mt-0.5">Join Class Session</h2>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[22px]">login</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary">
+        Enter the 6-digit access pin projected at the front of the lecture hall to participate instantly.
+      </p>
+<!-- 6-Digit PIN Display Input -->
+<div class="flex flex-col gap-space-xs mt-1">
+<label class="font-label-sm text-label-sm font-semibold text-text-secondary">Session Access Code</label>
+<div class="grid grid-cols-7 gap-1.5 items-center">
+<div class="h-12 bg-background-secondary rounded-lg flex items-center justify-center font-headline-sm text-headline-sm font-bold text-text-primary">7</div>
+<div class="h-12 bg-background-secondary rounded-lg flex items-center justify-center font-headline-sm text-headline-sm font-bold text-text-primary">4</div>
+<div class="h-12 bg-background-secondary rounded-lg flex items-center justify-center font-headline-sm text-headline-sm font-bold text-text-primary">9</div>
+<div class="flex items-center justify-center font-headline-sm text-headline-sm text-text-secondary font-bold">-</div>
+<div class="h-12 bg-background-secondary rounded-lg flex items-center justify-center font-headline-sm text-headline-sm font-bold text-text-primary">2</div>
+<div class="h-12 bg-background-secondary rounded-lg flex items-center justify-center font-headline-sm text-headline-sm font-bold text-text-primary">1</div>
+<div class="h-12 bg-background-secondary rounded-lg flex items-center justify-center font-headline-sm text-headline-sm font-bold text-text-primary">8</div>
+</div>
+</div>
+<!-- Display Name Input -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm font-semibold text-text-secondary">Your Name (for teacher roster)</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-text-secondary text-[20px]">badge</span>
+<input class="w-full pl-10 pr-4 py-3 bg-surface-container rounded-lg font-body-md text-body-md text-text-primary focus:outline-none" type="text" value="Maya S."/>
+<span class="material-symbols-outlined absolute right-3 text-success text-[18px]">check_circle</span>
+</div>
+</div>
+<!-- Quick Room Snapshot Preview -->
+<div class="flex items-center gap-space-md p-space-sm bg-surface-container rounded-lg">
+<img class="w-12 h-12 rounded-lg object-cover shrink-0" data-alt="Warm modern physics university auditorium with oak timber panels, subtle ambient incandescent lighting, tiered lecture seating filled with engaged students taking notes on tablets, chalkboard with optics wave diagrams in soft natural tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMqRT0p_PwP4OaM6kqrKRu9pcd2eZkLHEYmKEdaLrHNsT3lBWU9-aX6BowOxd_az5TvY_lCS9Bx9RgbYAXsYBI3UNjoYYJnAxxGZ1KHurrH8yOD61At-05eClg54tcrHbsjJFahg9CQ68FdmmlpUkzW0SQgmTOiBwh4cmgfT43Y3DxPe4eLRFrRaoWoY00meiKQ9ZEqmSOXd_Dlwz314M8eyh9VtijydQT1ESuZPM"/>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-bold text-text-primary truncate">Wave Optics &amp; Refraction</span>
+<span class="font-body-sm text-body-sm text-text-secondary truncate">74 students already in room</span>
+</div>
+</div>
+<!-- Big Touch Friendly Join Button -->
+<button class="w-full h-13 py-3.5 bg-primary-container text-on-primary rounded-lg font-label-lg text-label-lg font-bold shadow-md hover:bg-secondary transition-all flex items-center justify-center gap-space-sm active:scale-[0.99]" onclick="switchState('live')" type="button">
+<span>Enter Classroom</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<div class="flex items-center justify-center gap-1.5 text-text-secondary">
+<span class="material-symbols-outlined text-[16px] text-text-secondary">lock</span>
+<span class="font-label-sm text-label-sm">Quick join secured with session encryption</span>
+</div>
+</div>
+</div>
+<!-- SECTION 2: LIVE STUDENT ACTIVITY PARTICIPATION AREA -->
+<div class="flex flex-col gap-space-md" id="panel-live">
+<!-- Active Question Card -->
+<div class="bg-surface rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<!-- Status pill & Question counter -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs bg-surface-container px-2.5 py-1 rounded-full">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-sm text-label-sm font-semibold text-text-primary">Poll Active • 01:24 left</span>
+</div>
+<span class="font-label-sm text-label-sm text-text-secondary">Question 3 of 5</span>
+</div>
+<!-- The Core Lecture Question -->
+<div class="flex flex-col gap-1">
+<h3 class="font-headline-sm text-headline-sm font-bold text-text-primary leading-snug">
+          Which wave property changes when light passes from air into water?
+        </h3>
+<p class="font-body-sm text-body-sm text-text-secondary">
+          Select one answer. Real-time class distribution updates on screen.
+        </p>
+</div>
+<!-- Visual Context diagram snippet -->
+<div class="w-full h-24 rounded-lg bg-surface-container overflow-hidden relative flex items-center px-space-md gap-space-md">
+<img class="w-20 h-16 rounded-md object-cover shrink-0" data-alt="Clean minimalist scientific diagram of an optical beam of light traveling from low density air into higher density clear warm liquid, showing wave frequency spacing compressed and refracted at an angle in earthy terracotta and ochre pigments." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCK7hE4W2pG2etPdZs282fHMo2-A2vwXidlUuDVUDNFCCWBo52kGb0LMX-WWIo1nJ6waQBPyH5d-0JKTOEaKH2Xn4t5hye107KVW-ODzRiJnp_Ey7Zj3za_OHgZk6Zx0odYAYXbUpn5B2zKDnOsv3MVkwbHG4FwzaaPrReh3OlstKuSSXHipI9YAkOAtiEp_LASCrkLm0cIzPDDQfqvh_9QqBSqZGEO-nysceSCyOg"/>
+<div class="flex flex-col justify-center min-w-0">
+<span class="font-label-md text-label-md font-bold text-text-primary">Optical Boundary Index</span>
+<span class="font-body-sm text-body-sm text-text-secondary text-[12px] leading-tight">Air (n = 1.00) → Pure Distilled Water (n = 1.33)</span>
+</div>
+</div>
+<!-- 4 Interactive Tap Options -->
+<div class="flex flex-col gap-space-sm" id="poll-options">
+<!-- Option A -->
+<button class="w-full p-space-md rounded-xl bg-surface-container transition-all flex items-center justify-between text-left group" id="opt-a" onclick="selectOption('opt-a')" type="button">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface flex items-center justify-center font-label-md text-label-md font-bold text-text-secondary shrink-0">
+              A
+            </div>
+<span class="font-body-md text-body-md text-text-primary">Frequency remains constant</span>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface flex items-center justify-center shrink-0">
+<span class="w-2 h-2 rounded-full bg-transparent"></span>
+</div>
+</button>
+<!-- Option B (Selected State) -->
+<button class="w-full p-space-md rounded-xl bg-secondary-fixed transition-all flex items-center justify-between text-left shadow-sm" id="opt-b" onclick="selectOption('opt-b')" type="button">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-bold shrink-0">
+              B
+            </div>
+<span class="font-body-md text-body-md font-semibold text-on-secondary-fixed">Wavelength shortens</span>
+</div>
+<div class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+</button>
+<!-- Option C -->
+<button class="w-full p-space-md rounded-xl bg-surface-container transition-all flex items-center justify-between text-left group" id="opt-c" onclick="selectOption('opt-c')" type="button">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface flex items-center justify-center font-label-md text-label-md font-bold text-text-secondary shrink-0">
+              C
+            </div>
+<span class="font-body-md text-body-md text-text-primary">Wave speed increases</span>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface flex items-center justify-center shrink-0">
+<span class="w-2 h-2 rounded-full bg-transparent"></span>
+</div>
+</button>
+<!-- Option D -->
+<button class="w-full p-space-md rounded-xl bg-surface-container transition-all flex items-center justify-between text-left group" id="opt-d" onclick="selectOption('opt-d')" type="button">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface flex items-center justify-center font-label-md text-label-md font-bold text-text-secondary shrink-0">
+              D
+            </div>
+<span class="font-body-md text-body-md text-text-primary">Amplitude doubles</span>
+</div>
+<div class="w-5 h-5 rounded-full bg-surface flex items-center justify-center shrink-0">
+<span class="w-2 h-2 rounded-full bg-transparent"></span>
+</div>
+</button>
+</div>
+<!-- Submission Bar & Confirmation -->
+<div class="mt-space-xs bg-background-secondary rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-success">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-md text-label-md font-bold">Response Submitted!</span>
+</div>
+<span class="font-label-sm text-label-sm text-text-secondary">Saved 10:42:18 AM</span>
+</div>
+<p class="font-body-sm text-body-sm text-text-secondary leading-snug">
+          You can change your vote freely until Prof. Aris locks the activity on the main podium.
+        </p>
+<div class="flex items-center gap-space-sm pt-1">
+<button class="flex-1 py-2.5 px-space-md bg-surface text-text-primary rounded-lg font-label-md text-label-md font-semibold hover:bg-surface-container active:scale-[0.98] transition-all shadow-sm flex items-center justify-center gap-1.5" id="update-btn" onclick="confirmUpdate()" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary-container">sync</span>
+<span>Update Answer</span>
+</button>
+<div class="px-3 py-2 bg-surface rounded-lg shadow-sm flex items-center justify-center text-text-secondary font-label-sm text-label-sm">
+<span>68/74 Voted</span>
+</div>
+</div>
+</div>
+</div>
+<!-- SECTION 3: ACTIVITY SWITCHER / UPCOMING WAITING STATE CARD -->
+<div class="bg-surface rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-2.5 h-2.5 rounded-full bg-warning animate-ping"></div>
+<span class="font-label-sm text-label-sm uppercase font-bold tracking-wider text-warning">Upcoming Next</span>
+</div>
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded-full text-text-secondary">Queue #4</span>
+</div>
+<div class="flex flex-col gap-1">
+<h4 class="font-headline-sm text-headline-sm font-bold text-text-primary">
+          Live Word Cloud: Everyday Examples of Refraction
+        </h4>
+<p class="font-body-sm text-body-sm text-text-secondary">
+          Get ready with 1 to 3 real-world observations (e.g., swimming pools, rainbows, mirages).
+        </p>
+</div>
+<!-- Pulse indicator of instructor preparing -->
+<div class="flex items-center gap-space-md p-space-md bg-surface-container rounded-lg">
+<div class="relative w-10 h-10 rounded-full bg-surface flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-primary-container text-[20px]">psychology</span>
+<span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-success rounded-full flex items-center justify-center text-surface text-[9px] font-bold">✓</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md font-bold text-text-primary truncate">Prof. Aris is moderating</span>
+<span class="flex h-1.5 w-1.5 rounded-full bg-primary-container"></span>
+</div>
+<span class="font-body-sm text-body-sm text-text-secondary truncate">Activity launches automatically upon poll lock</span>
+</div>
+</div>
+<!-- Academic Dignity & Anonymity Assurance Banner -->
+<div class="flex items-center gap-space-sm p-space-sm bg-background-secondary rounded-lg">
+<span class="material-symbols-outlined text-text-secondary text-[18px] shrink-0">visibility_off</span>
+<span class="font-label-sm text-label-sm text-text-secondary leading-snug">
+          Responses are anonymized to classmates; only aggregate analytics appear on the lecture screen.
+        </span>
+</div>
+</div>
+<!-- Quick Feedback / Classroom Pulse Reaction Dock -->
+<div class="bg-surface rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-semibold text-text-secondary">Lecture Pace:</span>
+<div class="flex items-center gap-space-xs">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-text-primary font-label-sm text-label-sm hover:bg-background-secondary transition-colors" type="button">
+          🐢 Too Slow
+        </button>
+<button class="px-3 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold shadow-xs" type="button">
+          👍 Just Right
+        </button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container text-text-primary font-label-sm text-label-sm hover:bg-background-secondary transition-colors" type="button">
+          ⚡ Too Fast
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function switchState(state) {
+    const joinPanel = document.getElementById('panel-join');
+    const livePanel = document.getElementById('panel-live');
+    const tabJoin = document.getElementById('tab-join');
+    const tabLive = document.getElementById('tab-live');
+
+    if (state === 'join') {
+      joinPanel.classList.remove('hidden');
+      livePanel.classList.add('hidden');
+      tabJoin.className = 'flex-1 py-2 px-space-sm rounded-lg font-label-md text-label-md font-semibold transition-all bg-surface text-primary-container shadow-sm';
+      tabLive.className = 'flex-1 py-2 px-space-sm rounded-lg font-label-md text-label-md font-semibold transition-all text-text-secondary flex items-center justify-center gap-1.5';
+    } else {
+      livePanel.classList.remove('hidden');
+      joinPanel.classList.add('hidden');
+      tabLive.className = 'flex-1 py-2 px-space-sm rounded-lg font-label-md text-label-md font-semibold transition-all bg-surface text-primary-container shadow-sm flex items-center justify-center gap-1.5';
+      tabJoin.className = 'flex-1 py-2 px-space-sm rounded-lg font-label-md text-label-md font-semibold transition-all text-text-secondary';
+    }
+  }
+
+  function selectOption(id) {
+    const options = ['opt-a', 'opt-b', 'opt-c', 'opt-d'];
+    const letterMap = { 'opt-a': 'A', 'opt-b': 'B', 'opt-c': 'C', 'opt-d': 'D' };
+    const textMap = {
+      'opt-a': 'Frequency remains constant',
+      'opt-b': 'Wavelength shortens',
+      'opt-c': 'Wave speed increases',
+      'opt-d': 'Amplitude doubles'
+    };
+
+    options.forEach(optId => {
+      const el = document.getElementById(optId);
+      if (optId === id) {
+        el.className = 'w-full p-space-md rounded-xl bg-secondary-fixed transition-all flex items-center justify-between text-left shadow-sm';
+        el.innerHTML = `
+          <div class="flex items-center gap-space-md min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center font-label-md text-label-md font-bold shrink-0">
+              ${letterMap[optId]}
+            </div>
+            <span class="font-body-md text-body-md font-semibold text-on-secondary-fixed">${textMap[optId]}</span>
+          </div>
+          <div class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[16px]">check</span>
+          </div>
+        `;
+      } else {
+        el.className = 'w-full p-space-md rounded-xl bg-surface-container transition-all flex items-center justify-between text-left group';
+        el.innerHTML = `
+          <div class="flex items-center gap-space-md min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-surface flex items-center justify-center font-label-md text-label-md font-bold text-text-secondary shrink-0">
+              ${letterMap[optId]}
+            </div>
+            <span class="font-body-md text-body-md text-text-primary">${textMap[optId]}</span>
+          </div>
+          <div class="w-5 h-5 rounded-full bg-surface flex items-center justify-center shrink-0">
+            <span class="w-2 h-2 rounded-full bg-transparent"></span>
+          </div>
+        `;
+      }
+    });
+  }
+
+  function confirmUpdate() {
+    const btn = document.getElementById('update-btn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = `
+      <span class="material-symbols-outlined text-[16px] text-success">done_all</span>
+      <span class="text-success font-bold">Choice Saved!</span>
+    `;
+    setTimeout(() => {
+      btn.innerHTML = originalText;
+    }, 1800);
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-background-primary/95 backdrop-blur-xl shadow-[0_-2px_12px_rgba(36,35,33,0.05)]" data-active-classes="text-primary-container"><div class="flex items-center justify-around h-16 px-space-xs"><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] flex-1 text-text-secondary transition-colors hover:text-text-primary" data-path="home" href="#"><span class="material-symbols-outlined text-[22px]">dashboard</span><span class="font-label-sm text-label-sm mt-0.5">Home</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] flex-1 text-text-secondary transition-colors hover:text-text-primary" data-path="sessions" href="#"><span class="material-symbols-outlined text-[22px]">forum</span><span class="font-label-sm text-label-sm mt-0.5">Sessions</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] flex-1 text-text-secondary transition-colors hover:text-text-primary" data-path="random-picker" href="#"><span class="material-symbols-outlined text-[22px]">shuffle</span><span class="font-label-sm text-label-sm mt-0.5">Picker</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] flex-1 transition-colors text-primary-container" data-path="student-join" href="#"><span class="material-symbols-outlined text-[22px]">qr_code_scanner</span><span class="font-label-sm text-label-sm mt-0.5">Join</span></a><a class="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] flex-1 text-text-secondary transition-colors hover:text-text-primary" data-path="profile" href="#"><span class="material-symbols-outlined text-[22px]">person</span><span class="font-label-sm text-label-sm mt-0.5">Profile</span></a></div></nav></body></html>

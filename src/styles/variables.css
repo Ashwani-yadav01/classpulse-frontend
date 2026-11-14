@@ -1,0 +1,127 @@
+:root {
+  /* Warm Editorial Pedagogic Theme — Strictly NO Blue/Indigo/Slate */
+  --primary: #994618;
+  --primary-container: #d97745;
+  --primary-hover: #c66b4e;
+  --primary-active: #85360f;
+  --primary-fixed: #ffdbcc;
+  --primary-fixed-dim: #ffb694;
+  --on-primary: #ffffff;
+  --on-primary-container: #4d1b00;
+  --on-primary-fixed: #351000;
+  --on-primary-fixed-variant: #7a3000;
+  --inverse-primary: #ffb694;
+
+  --secondary: #97472d;
+  --secondary-container: #ff9878;
+  --secondary-hover: #823a23;
+  --secondary-fixed: #ffdbd0;
+  --secondary-fixed-dim: #ffb59e;
+  --on-secondary: #ffffff;
+  --on-secondary-container: #772f17;
+  --on-secondary-fixed: #3a0b00;
+  --on-secondary-fixed-variant: #793018;
+
+  --tertiary: #8a5a24;
+  --tertiary-container: #b9823f;
+  --tertiary-fixed: #f5e6cf;
+  --tertiary-fixed-dim: #e8c99f;
+  --on-tertiary: #ffffff;
+  --on-tertiary-container: #3a240a;
+  --on-tertiary-fixed: #2c1c08;
+  --on-tertiary-fixed-variant: #644018;
+
+  /* Surfaces & Backgrounds */
+  --bg-page: #FAF8F3;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F3EFE6;
+  --surface: #FFFFFF;
+  --surface-bright: #fff8f1;
+  --surface-dim: #dfd9d2;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f9f3eb;
+  --surface-container: #f3ede5;
+  --surface-container-high: #ede7e0;
+  --surface-container-highest: #e8e2da;
+  --surface-variant: #e8e2da;
+  --surface-tint: #994618;
+  --inverse-surface: #33302b;
+  --inverse-on-surface: #f6f0e8;
+
+  /* Borders & Outlines */
+  --border-light: #E8E2D8;
+  --border-subtle: #dbc1b6;
+  --border-strong: #887269;
+  --outline: #887269;
+  --outline-variant: #dbc1b6;
+
+  /* Typography Colors */
+  --text-main: #1D1B17;
+  --text-primary: #242321;
+  --text-muted: #77736D;
+  --text-secondary: #77736D;
+  --text-subtle: #8C867E;
+  --text-light: #B5AEA5;
+  --text-inverse: #ffffff;
+  --on-surface: #1d1b17;
+  --on-surface-variant: #55433b;
+
+  /* Semantic Feedback */
+  --success: #54866A;
+  --success-main: #54866A;
+  --success-bg: #f0f7f3;
+  --success-border: #c4dfd1;
+  --success-text: #355643;
+
+  --warning: #D69A42;
+  --warning-main: #D69A42;
+  --warning-bg: #fff9ef;
+  --warning-border: #fae3b8;
+  --warning-text: #8f6217;
+
+  --error: #C65C55;
+  --error-main: #C65C55;
+  --error-bg: #fdf2f1;
+  --error-border: #f5c9c6;
+  --error-text: #8e332d;
+  --error-container: #ffdad6;
+  --on-error: #ffffff;
+  --on-error-container: #93000a;
+
+  /* Typography Families */
+  --font-headline: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Shadows — Warm Ambient Diffusion */
+  --shadow-xs: 0 1px 2px 0 rgba(36, 35, 33, 0.04);
+  --shadow-sm: 0 2px 6px -1px rgba(36, 35, 33, 0.05), 0 1px 3px 0 rgba(36, 35, 33, 0.03);
+  --shadow-md: 0 4px 20px -2px rgba(36, 35, 33, 0.05), 0 2px 6px -1px rgba(36, 35, 33, 0.03);
+  --shadow-lg: 0 10px 25px -4px rgba(36, 35, 33, 0.07), 0 4px 10px -2px rgba(36, 35, 33, 0.04);
+  --shadow-xl: 0 16px 36px -6px rgba(36, 35, 33, 0.1), 0 6px 14px -3px rgba(36, 35, 33, 0.04);
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --margin: 2.5rem;
+  --gutter: 1.5rem;
+
+  /* Transitions */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  --max-width: 1280px;
+  --header-height: 64px;
+}
