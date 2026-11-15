@@ -27,11 +27,13 @@ export const Navbar = () => {
   };
 
   const isTeacherRoute = location.pathname.startsWith('/teacher');
+  const isPickerRoute = location.pathname === '/teacher/picker';
   const isStudentRoute = location.pathname.startsWith('/student') || location.pathname === '/join';
   const isAuthRoute = location.pathname === '/login' || location.pathname === '/register';
 
   const getPageSubtitle = () => {
     if (location.pathname === '/') return 'Academic Platform';
+    if (isPickerRoute) return 'Quick Student Picker';
     if (location.pathname.startsWith('/teacher/sessions/')) return 'Live Session Deck';
     if (location.pathname.startsWith('/teacher')) return 'Teacher Portal';
     if (location.pathname.startsWith('/student')) return 'Live Participation';
@@ -110,6 +112,18 @@ export const Navbar = () => {
             >
               Teacher Portal
             </Link>
+            {user?.role === 'TEACHER' && (
+              <Link
+                to="/teacher/picker"
+                className={`px-3.5 py-2 rounded-lg transition-colors ${
+                  isPickerRoute
+                    ? 'text-primary-container font-bold bg-surface-container-low'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
+                }`}
+              >
+                Quick Picker
+              </Link>
+            )}
             <Link
               to="/join"
               className={`px-3.5 py-2 rounded-lg transition-colors ${
@@ -183,15 +197,17 @@ export const Navbar = () => {
         <Link
           to="/teacher"
           className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            isTeacherRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
+            isTeacherRoute && !isPickerRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
           }`}
         >
           <span className="material-symbols-outlined text-[22px]">forum</span>
           <span className="text-[11px] font-medium mt-0.5">Sessions</span>
         </Link>
         <Link
-          to="/teacher/dashboard"
-          className="flex flex-col items-center justify-center flex-1 py-1 text-text-secondary hover:text-text-primary transition-colors"
+          to="/teacher/picker"
+          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+            isPickerRoute ? 'text-primary-container font-bold' : 'text-text-secondary hover:text-text-primary'
+          }`}
         >
           <span className="material-symbols-outlined text-[22px]">shuffle</span>
           <span className="text-[11px] font-medium mt-0.5">Picker</span>

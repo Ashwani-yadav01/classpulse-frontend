@@ -5,7 +5,6 @@ import { useAuth } from '../context/AuthContext';
 import { sessionService } from '../services/sessionService';
 import { Alert } from '../components/common/Alert';
 import { QrModal } from '../components/common/QrModal';
-import { QuickStudentPickerModal } from '../components/tools/QuickStudentPickerModal';
 
 export const TeacherDashboard = () => {
   const navigate = useNavigate();
@@ -23,43 +22,12 @@ export const TeacherDashboard = () => {
   const [formatMode, setFormatMode] = useState('Lecture');
   const [durationHours, setDurationHours] = useState(24);
   const [selectedQrSession, setSelectedQrSession] = useState(null);
-  const [showQuickPicker, setShowQuickPicker] = useState(false);
   const [formError, setFormError] = useState(null);
   const [creating, setCreating] = useState(false);
   const [copiedPin, setCopiedPin] = useState(false);
-
-  // Student picker micro-interaction
-  const roster = [
-    'Maya S.', 'Liam K.', 'Sophia R.', 'Ethan D.',
-    'Chloe T.', 'Marcus W.', 'Nia P.', 'Lucas B.', 'Amara J.'
-  ];
-  const [selectedStudent, setSelectedStudent] = useState('Liam K.');
-  const [rolling, setRolling] = useState(false);
-
   useEffect(() => {
     loadRecentSessions();
   }, [loadRecentSessions]);
-
-  const rollStudent = () => {
-    if (rolling) return;
-    setRolling(true);
-    let cycles = 0;
-    const interval = setInterval(() => {
-      const tempPick = roster[Math.floor(Math.random() * roster.length)];
-      setSelectedStudent(tempPick);
-      cycles++;
-      if (cycles > 10) {
-        clearInterval(interval);
-        const finalPick = roster[Math.floor(Math.random() * roster.length)];
-        setSelectedStudent(finalPick);
-        setRolling(false);
-      }
-    }, 60);
-  };
-
-  const resetStudent = () => {
-    setSelectedStudent('— Ready —');
-  };
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -437,85 +405,6 @@ export const TeacherDashboard = () => {
           {/* Right Column (4 cols on desktop): Random Picker Widget & Pedagogical Guide */}
           <div className="lg:col-span-4 min-w-0 space-y-6">
 
-            {/* Standalone Interactive Random Student Picker Card */}
-            <section className="rounded-2xl bg-surface p-6 shadow-sm border border-border-neutral space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary shadow-xs">
-                    <span className="material-symbols-outlined text-[20px]">shuffle</span>
-                  </div>
-                  <div>
-                    <h2 className="font-headline text-base font-bold text-text-primary">Quick Student Picker</h2>
-                    <p className="text-xs text-text-secondary">Cold-calling without bias</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowQuickPicker(true)}
-                  className="text-xs font-bold px-2.5 py-1 rounded-lg bg-surface-container text-primary-container hover:bg-surface-container-high transition-colors"
-                >
-                  Full Tool
-                </button>
-              </div>
-
-              {/* Roster preview chips */}
-              <div className="flex flex-wrap gap-1.5 p-3 rounded-xl bg-surface-container max-h-24 overflow-hidden border border-border-neutral/60">
-                {roster.slice(0, 7).map((name) => {
-                  const isPicked = name === selectedStudent;
-                  return (
-                    <span
-                      key={name}
-                      className={`px-2.5 py-1 rounded-full text-xs transition-all ${
-                        isPicked
-                          ? 'bg-primary-container text-on-primary font-bold shadow-xs'
-                          : 'bg-surface text-text-primary'
-                      }`}
-                    >
-                      {name}
-                    </span>
-                  );
-                })}
-                <span className="px-2 py-0.5 rounded-full bg-surface-container-high text-text-secondary text-[11px] font-medium">
-                  + Excel paste
-                </span>
-              </div>
-
-              {/* Spotlight box */}
-              <div className="p-4 rounded-xl bg-surface-container-low flex items-center justify-between gap-3 border border-border-neutral">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-primary-container shadow-xs shrink-0">
-                    <span className="material-symbols-outlined text-[22px]">celebration</span>
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-bold text-text-secondary uppercase tracking-wider block">
-                      Spotlight
-                    </span>
-                    <span className="font-headline text-base font-bold text-text-primary truncate block">
-                      {selectedStudent}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    className="h-9 px-3 rounded-lg bg-primary-container hover:bg-secondary text-on-primary text-xs font-bold flex items-center gap-1 shadow-xs transition-colors"
-                    onClick={rollStudent}
-                    type="button"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">shuffle</span>
-                    <span>Roll</span>
-                  </button>
-                  <button
-                    className="h-9 w-9 rounded-lg bg-surface text-text-secondary hover:text-text-primary flex items-center justify-center border border-border-neutral transition-colors"
-                    onClick={resetStudent}
-                    title="Reset"
-                    type="button"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">restart_alt</span>
-                  </button>
-                </div>
-              </div>
-            </section>
-
             {/* Quick Lecturer Pedagogical Tips */}
             <section className="rounded-2xl bg-surface p-6 shadow-sm border border-border-neutral space-y-3">
               <div className="flex items-center gap-2 text-primary">
@@ -535,12 +424,6 @@ export const TeacherDashboard = () => {
           </div>
         </div>
       </div>
-
-      {/* Standalone Quick Student Picker Modal */}
-      <QuickStudentPickerModal
-        isOpen={showQuickPicker}
-        onClose={() => setShowQuickPicker(false)}
-      />
 
       {/* Projection QR Modal */}
       {selectedQrSession && (

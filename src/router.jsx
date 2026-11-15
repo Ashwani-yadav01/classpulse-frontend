@@ -5,6 +5,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { TeacherDashboard } from './pages/TeacherDashboard';
 import { TeacherSessionPage } from './pages/TeacherSessionPage';
+import { QuickStudentPickerPage } from './pages/QuickStudentPickerPage';
 import { StudentJoinPage } from './pages/StudentJoinPage';
 import { StudentSessionPage } from './pages/StudentSessionPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -29,6 +30,14 @@ export const AppRoutes = () => {
         element={
           <ProtectedRoute requiredRole="TEACHER">
             <TeacherDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/teacher/picker"
+        element={
+          <ProtectedRoute requiredRole="TEACHER">
+            <QuickStudentPickerPage />
           </ProtectedRoute>
         }
       />

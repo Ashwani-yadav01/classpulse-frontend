@@ -174,18 +174,6 @@ export const StudentSessionPage = () => {
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-success"></span>
               </span>
             </div>
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-space-xs">
-                <span className="font-label-sm text-label-sm text-success font-bold">Live Stream</span>
-                <span className="text-text-secondary">•</span>
-                <span className="font-label-sm text-label-sm text-text-secondary truncate">
-                  Room Hall B
-                </span>
-              </div>
-              <span className="font-headline-sm text-headline-sm font-bold text-text-primary truncate">
-                PHYS 201 • Prof. Aris
-              </span>
-            </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -255,15 +243,7 @@ export const StudentSessionPage = () => {
             </div>
 
             <div className="flex items-center gap-space-md p-space-sm bg-surface-container rounded-lg border border-border-neutral">
-              <img
-                className="w-12 h-12 rounded-lg object-cover shrink-0"
-                alt="Auditorium lecture hall"
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMqRT0p_PwP4OaM6kqrKRu9pcd2eZkLHEYmKEdaLrHNsT3lBWU9-aX6BowOxd_az5TvY_lCS9Bx9RgbYAXsYBI3UNjoYYJnAxxGZ1KHurrH8yOD61At-05eClg54tcrHbsjJFahg9CQ68FdmmlpUkzW0SQgmTOiBwh4cmgfT43Y3DxPe4eLRFrRaoWoY00meiKQ9ZEqmSOXd_Dlwz314M8eyh9VtijydQT1ESuZPM"
-              />
               <div className="flex flex-col min-w-0">
-                <span className="font-label-md text-label-md font-bold text-text-primary truncate">
-                  PHYS 201 • Wave Mechanics
-                </span>
                 <span className="font-body-sm text-body-sm text-text-secondary truncate">
                   Registered as: {displayName}
                 </span>
@@ -325,7 +305,7 @@ export const StudentSessionPage = () => {
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="font-label-md text-label-md font-bold text-text-primary truncate">
-                        Prof. Aris is moderating
+                        Instructor is moderating
                       </span>
                       <span className="flex h-1.5 w-1.5 rounded-full bg-primary-container"></span>
                     </div>
