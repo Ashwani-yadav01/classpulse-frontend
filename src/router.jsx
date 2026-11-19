@@ -6,6 +6,10 @@ import { RegisterPage } from './pages/RegisterPage';
 import { TeacherDashboard } from './pages/TeacherDashboard';
 import { TeacherSessionPage } from './pages/TeacherSessionPage';
 import { QuickStudentPickerPage } from './pages/QuickStudentPickerPage';
+import { AttendanceCoursesPage } from './pages/teacher/AttendanceCoursesPage';
+import { AttendanceCourseDetailPage } from './pages/teacher/AttendanceCourseDetailPage';
+import { AttendanceSubmissionPage } from './pages/student/AttendanceSubmissionPage';
+import { StudentAttendanceDashboardPage } from './pages/student/StudentAttendanceDashboardPage';
 import { StudentJoinPage } from './pages/StudentJoinPage';
 import { StudentSessionPage } from './pages/StudentSessionPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -46,6 +50,31 @@ export const AppRoutes = () => {
         element={
           <ProtectedRoute requiredRole="TEACHER">
             <TeacherSessionPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/teacher/attendance"
+        element={
+          <ProtectedRoute requiredRole="TEACHER">
+            <AttendanceCoursesPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/teacher/attendance/:courseId"
+        element={
+          <ProtectedRoute requiredRole="TEACHER">
+            <AttendanceCourseDetailPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/attendance/:slug" element={<AttendanceSubmissionPage />} />
+      <Route
+        path="/student/attendance"
+        element={
+          <ProtectedRoute requiredRole="STUDENT">
+            <StudentAttendanceDashboardPage />
           </ProtectedRoute>
         }
       />

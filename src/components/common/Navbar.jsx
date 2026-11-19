@@ -26,7 +26,8 @@ export const Navbar = () => {
     navigate('/');
   };
 
-  const isTeacherRoute = location.pathname.startsWith('/teacher');
+  const isTeacherRoute = location.pathname.startsWith('/teacher') && !location.pathname.startsWith('/teacher/attendance');
+  const isAttendanceRoute = location.pathname.startsWith('/teacher/attendance') || location.pathname.startsWith('/attendance') || location.pathname.startsWith('/student/attendance');
   const isPickerRoute = location.pathname === '/teacher/picker';
   const isStudentRoute = location.pathname.startsWith('/student') || location.pathname === '/join';
   const isAuthRoute = location.pathname === '/login' || location.pathname === '/register';
@@ -34,6 +35,9 @@ export const Navbar = () => {
   const getPageSubtitle = () => {
     if (location.pathname === '/') return 'Academic Platform';
     if (isPickerRoute) return 'Quick Student Picker';
+    if (location.pathname.startsWith('/student/attendance')) return 'My Attendance';
+    if (location.pathname.startsWith('/teacher/attendance')) return 'Attendance Portal';
+    if (location.pathname.startsWith('/attendance/')) return 'Daily Attendance';
     if (location.pathname.startsWith('/teacher/sessions/')) return 'Live Session Deck';
     if (location.pathname.startsWith('/teacher')) return 'Teacher Portal';
     if (location.pathname.startsWith('/student')) return 'Live Participation';
@@ -111,6 +115,16 @@ export const Navbar = () => {
               }`}
             >
               Teacher Portal
+            </Link>
+            <Link
+              to={user?.role === 'STUDENT' ? '/student/attendance' : '/teacher/attendance'}
+              className={`px-3.5 py-2 rounded-lg transition-colors ${
+                isAttendanceRoute
+                  ? 'text-primary-container font-bold bg-surface-container-low'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
+              }`}
+            >
+              Attendance
             </Link>
             {user?.role === 'TEACHER' && (
               <Link
@@ -202,6 +216,15 @@ export const Navbar = () => {
         >
           <span className="material-symbols-outlined text-[22px]">forum</span>
           <span className="text-[11px] font-medium mt-0.5">Sessions</span>
+        </Link>
+        <Link
+          to={user?.role === 'STUDENT' ? '/student/attendance' : '/teacher/attendance'}
+          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+            isAttendanceRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
+          }`}
+        >
+          <span className="material-symbols-outlined text-[22px]">how_to_reg</span>
+          <span className="text-[11px] font-medium mt-0.5">Attendance</span>
         </Link>
         <Link
           to="/teacher/picker"
