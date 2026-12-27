@@ -57,11 +57,11 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async ({ email, password, fullName, role }) => {
+  const register = async (payload) => {
     setLoading(true);
     setAuthError(null);
     try {
-      const res = await authService.register({ email, password, fullName, role });
+      const res = await authService.register(payload);
       setToken(res.token);
       setUser(res.user);
       // Connect WebSocket with new credentials

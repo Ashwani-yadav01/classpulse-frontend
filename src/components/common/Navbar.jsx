@@ -1,17 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useTeacherAuth } from '../../context/TeacherAuthContext';
-import { useStudentAuth } from '../../context/StudentAuthContext';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { wsService } from '../../services/websocketService';
 import { initialsFromName } from './PageShell';
 
 export const Navbar = () => {
-  const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated, logout: userLogout } = useAuth();
-  const { logout: teacherLogout } = useTeacherAuth();
-  const { leaveSession } = useStudentAuth();
+  const { user, isAuthenticated } = useAuth();
   const [isWsConnected, setIsWsConnected] = useState(false);
 
   useEffect(() => {
@@ -19,25 +14,23 @@ export const Navbar = () => {
     return () => unsub();
   }, []);
 
-  const handleFullLogout = () => {
-    teacherLogout();
-    leaveSession();
-    userLogout();
-    navigate('/');
-  };
+  const isTeacher = isAuthenticated && user?.role === 'TEACHER';
+  const isStudent = isAuthenticated && user?.role === 'STUDENT';
 
   const isTeacherRoute = location.pathname.startsWith('/teacher') && !location.pathname.startsWith('/teacher/attendance');
   const isAttendanceRoute = location.pathname.startsWith('/teacher/attendance') || location.pathname.startsWith('/attendance') || location.pathname.startsWith('/student/attendance');
   const isPickerRoute = location.pathname === '/teacher/picker';
-  const isStudentRoute = location.pathname.startsWith('/student') || location.pathname === '/join';
+  const isStudentJoinRoute = location.pathname.startsWith('/student/sessions') || location.pathname === '/join';
+  const isProfileRoute = location.pathname === '/profile';
   const isAuthRoute = location.pathname === '/login' || location.pathname === '/register';
 
   const getPageSubtitle = () => {
     if (location.pathname === '/') return 'Academic Platform';
+    if (isProfileRoute) return 'My Profile';
     if (isPickerRoute) return 'Quick Student Picker';
     if (location.pathname.startsWith('/student/attendance')) return 'My Attendance';
     if (location.pathname.startsWith('/teacher/attendance')) return 'Attendance Portal';
-    if (location.pathname.startsWith('/attendance/')) return 'Daily Attendance';
+    if (location.pathname.startsWith('/attendance/')) return 'Course Attendance';
     if (location.pathname.startsWith('/teacher/sessions/')) return 'Live Session Deck';
     if (location.pathname.startsWith('/teacher')) return 'Teacher Portal';
     if (location.pathname.startsWith('/student')) return 'Live Participation';
@@ -47,8 +40,8 @@ export const Navbar = () => {
     return 'Academic';
   };
 
-  const roleLabel = user?.role === 'STUDENT' ? 'Student' : 'Teacher';
-  const avatar = initialsFromName(user?.fullName, 'AR');
+  const roleLabel = isStudent ? 'Student' : 'Teacher';
+  const avatar = initialsFromName(user?.fullName, 'CP');
 
   return (
     <>
@@ -94,7 +87,7 @@ export const Navbar = () => {
             </Link>
           </div>
 
-          {/* Center: Desktop Navigation Links (Visible on tablet & desktop) */}
+          {/* Center: Desktop Navigation Links (Strictly Role-Based) */}
           <nav className="hidden md:flex items-center gap-1 text-sm font-semibold">
             <Link
               to="/"
@@ -106,48 +99,79 @@ export const Navbar = () => {
             >
               Home
             </Link>
-            <Link
-              to="/teacher"
-              className={`px-3.5 py-2 rounded-lg transition-colors ${
-                isTeacherRoute
-                  ? 'text-primary-container font-bold bg-surface-container-low'
-                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
-              }`}
-            >
-              Teacher Portal
-            </Link>
-            <Link
-              to={user?.role === 'STUDENT' ? '/student/attendance' : '/teacher/attendance'}
-              className={`px-3.5 py-2 rounded-lg transition-colors ${
-                isAttendanceRoute
-                  ? 'text-primary-container font-bold bg-surface-container-low'
-                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
-              }`}
-            >
-              Attendance
-            </Link>
-            {user?.role === 'TEACHER' && (
+
+            {isTeacher && (
+              <>
+                <Link
+                  to="/teacher"
+                  className={`px-3.5 py-2 rounded-lg transition-colors ${
+                    isTeacherRoute && !isPickerRoute
+                      ? 'text-primary-container font-bold bg-surface-container-low'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
+                  }`}
+                >
+                  Teacher Portal
+                </Link>
+                <Link
+                  to="/teacher/attendance"
+                  className={`px-3.5 py-2 rounded-lg transition-colors ${
+                    isAttendanceRoute
+                      ? 'text-primary-container font-bold bg-surface-container-low'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
+                  }`}
+                >
+                  Attendance
+                </Link>
+                <Link
+                  to="/teacher/picker"
+                  className={`px-3.5 py-2 rounded-lg transition-colors ${
+                    isPickerRoute
+                      ? 'text-primary-container font-bold bg-surface-container-low'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
+                  }`}
+                >
+                  Quick Picker
+                </Link>
+              </>
+            )}
+
+            {isStudent && (
+              <>
+                <Link
+                  to="/student/attendance"
+                  className={`px-3.5 py-2 rounded-lg transition-colors ${
+                    isAttendanceRoute
+                      ? 'text-primary-container font-bold bg-surface-container-low'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
+                  }`}
+                >
+                  My Attendance
+                </Link>
+                <Link
+                  to="/join"
+                  className={`px-3.5 py-2 rounded-lg transition-colors ${
+                    isStudentJoinRoute
+                      ? 'text-primary-container font-bold bg-surface-container-low'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
+                  }`}
+                >
+                  Student Join
+                </Link>
+              </>
+            )}
+
+            {!isAuthenticated && (
               <Link
-                to="/teacher/picker"
+                to="/join"
                 className={`px-3.5 py-2 rounded-lg transition-colors ${
-                  isPickerRoute
+                  isStudentJoinRoute
                     ? 'text-primary-container font-bold bg-surface-container-low'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
                 }`}
               >
-                Quick Picker
+                Student Join
               </Link>
             )}
-            <Link
-              to="/join"
-              className={`px-3.5 py-2 rounded-lg transition-colors ${
-                isStudentRoute
-                  ? 'text-primary-container font-bold bg-surface-container-low'
-                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
-              }`}
-            >
-              Student Join
-            </Link>
           </nav>
 
           {/* Right: Actions, Sync, Profile */}
@@ -162,22 +186,27 @@ export const Navbar = () => {
             {isAuthenticated && user ? (
               <div className="flex items-center gap-2">
                 <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-primary-container text-xs font-semibold">
-                  <span className="material-symbols-outlined text-[15px]">school</span>
+                  <span className="material-symbols-outlined text-[15px]">
+                    {isStudent ? 'person' : 'school'}
+                  </span>
                   <span>{roleLabel}</span>
                 </span>
-                <button
-                  type="button"
-                  onClick={handleFullLogout}
-                  title="Sign out"
-                  className="w-9 h-9 rounded-full bg-primary-container text-on-primary text-xs font-bold ring-2 ring-primary-container/20 flex items-center justify-center hover:opacity-90 transition-opacity"
+                <Link
+                  to="/profile"
+                  title="View profile"
+                  aria-label="View profile"
+                  className={`w-9 h-9 rounded-full bg-primary-container text-on-primary text-xs font-bold flex items-center justify-center hover:opacity-90 transition-opacity ${
+                    isProfileRoute ? 'ring-2 ring-primary ring-offset-2' : 'ring-2 ring-primary-container/20'
+                  }`}
                 >
                   {avatar}
-                </button>
+                </Link>
               </div>
             ) : (
               <div className="flex items-center gap-2">
                 <Link
-                  to="/teacher"
+                  to="/login"
+                  state={{ role: 'TEACHER' }}
                   className="h-9 px-3 sm:px-4 rounded-lg bg-surface-container text-primary-container text-xs sm:text-sm font-semibold hover:bg-surface-container-high transition-colors flex items-center gap-1"
                 >
                   <span className="material-symbols-outlined text-[16px]">school</span>
@@ -208,46 +237,78 @@ export const Navbar = () => {
           <span className="material-symbols-outlined text-[22px]">dashboard</span>
           <span className="text-[11px] font-medium mt-0.5">Home</span>
         </Link>
+
+        {isTeacher && (
+          <>
+            <Link
+              to="/teacher"
+              className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+                isTeacherRoute && !isPickerRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[22px]">forum</span>
+              <span className="text-[11px] font-medium mt-0.5">Sessions</span>
+            </Link>
+            <Link
+              to="/teacher/attendance"
+              className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+                isAttendanceRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[22px]">how_to_reg</span>
+              <span className="text-[11px] font-medium mt-0.5">Attendance</span>
+            </Link>
+            <Link
+              to="/teacher/picker"
+              className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+                isPickerRoute ? 'text-primary-container font-bold' : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[22px]">shuffle</span>
+              <span className="text-[11px] font-medium mt-0.5">Picker</span>
+            </Link>
+          </>
+        )}
+
+        {isStudent && (
+          <>
+            <Link
+              to="/student/attendance"
+              className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+                isAttendanceRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[22px]">how_to_reg</span>
+              <span className="text-[11px] font-medium mt-0.5">Attendance</span>
+            </Link>
+            <Link
+              to="/join"
+              className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+                isStudentJoinRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[22px]">qr_code_scanner</span>
+              <span className="text-[11px] font-medium mt-0.5">Join</span>
+            </Link>
+          </>
+        )}
+
+        {!isAuthenticated && (
+          <Link
+            to="/join"
+            className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+              isStudentJoinRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[22px]">qr_code_scanner</span>
+            <span className="text-[11px] font-medium mt-0.5">Join</span>
+          </Link>
+        )}
+
         <Link
-          to="/teacher"
+          to={isAuthenticated ? '/profile' : '/login'}
           className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            isTeacherRoute && !isPickerRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[22px]">forum</span>
-          <span className="text-[11px] font-medium mt-0.5">Sessions</span>
-        </Link>
-        <Link
-          to={user?.role === 'STUDENT' ? '/student/attendance' : '/teacher/attendance'}
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            isAttendanceRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[22px]">how_to_reg</span>
-          <span className="text-[11px] font-medium mt-0.5">Attendance</span>
-        </Link>
-        <Link
-          to="/teacher/picker"
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            isPickerRoute ? 'text-primary-container font-bold' : 'text-text-secondary hover:text-text-primary'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[22px]">shuffle</span>
-          <span className="text-[11px] font-medium mt-0.5">Picker</span>
-        </Link>
-        <Link
-          to="/join"
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            isStudentRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[22px]">qr_code_scanner</span>
-          <span className="text-[11px] font-medium mt-0.5">Join</span>
-        </Link>
-        <Link
-          to={isAuthenticated ? '/teacher/dashboard' : '/login'}
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            isAuthRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
+            (isAuthenticated ? isProfileRoute : isAuthRoute) ? 'text-primary-container font-bold' : 'text-text-secondary'
           }`}
         >
           <span className="material-symbols-outlined text-[22px]">person</span>

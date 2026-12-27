@@ -11,6 +11,9 @@ export const StudentAttendanceDashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Quick join by course link or slug
+  const [courseLinkInput, setCourseLinkInput] = useState('');
+
   // Date-wise history modal state
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -48,11 +51,21 @@ export const StudentAttendanceDashboardPage = () => {
     }
   };
 
+  const handleQuickJoinCourse = (e) => {
+    e.preventDefault();
+    const raw = courseLinkInput.trim();
+    if (!raw) return;
+    const match = raw.match(/\/attendance\/([^/?#]+)/i);
+    const slug = (match ? match[1] : raw).replace(/^\/+|\/+$/g, '');
+    if (!slug) return;
+    navigate(`/attendance/${slug}`);
+  };
+
   return (
     <PageShell>
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border-neutral">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-border-neutral">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
               <span className="material-symbols-outlined text-[16px]">school</span>
@@ -65,6 +78,23 @@ export const StudentAttendanceDashboardPage = () => {
               Track your classes, days present, and overall attendance percentage across all enrolled subjects.
             </p>
           </div>
+
+          <form onSubmit={handleQuickJoinCourse} className="flex items-center gap-2 shrink-0">
+            <input
+              type="text"
+              value={courseLinkInput}
+              onChange={(e) => setCourseLinkInput(e.target.value)}
+              placeholder="Paste course link or code..."
+              className="w-56 sm:w-64 px-3 py-2 rounded-lg bg-surface border border-border-neutral text-xs text-text-primary focus:outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={!courseLinkInput.trim()}
+              className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer shrink-0"
+            >
+              Join Course
+            </button>
+          </form>
         </div>
 
         {error && <Alert type="error" message={error} onClose={() => setError(null)} />}

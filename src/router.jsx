@@ -12,6 +12,7 @@ import { AttendanceSubmissionPage } from './pages/student/AttendanceSubmissionPa
 import { StudentAttendanceDashboardPage } from './pages/student/StudentAttendanceDashboardPage';
 import { StudentJoinPage } from './pages/StudentJoinPage';
 import { StudentSessionPage } from './pages/StudentSessionPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 
@@ -21,6 +22,14 @@ export const AppRoutes = () => {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route
+        path="/profile"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/teacher"
         element={

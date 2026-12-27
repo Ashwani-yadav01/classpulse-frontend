@@ -2,36 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Alert } from '../components/common/Alert';
-
-const DEPARTMENTS = [
-  'Computer Science',
-  'Information Technology',
-  'Mechanical',
-  'Electrical',
-  'Civil',
-  'Other',
-];
-
-const SEMESTERS = [
-  'Semester 1',
-  'Semester 2',
-  'Semester 3',
-  'Semester 4',
-  'Semester 5',
-  'Semester 6',
-  'Semester 7',
-  'Semester 8',
-];
-
-const ACADEMIC_YEARS = [
-  '1st Year',
-  '2nd Year',
-  '3rd Year',
-  '4th Year',
-  '2024-2028',
-  '2025-2029',
-  '2026-2030',
-];
+import { DEPARTMENTS, SEMESTERS, BATCH_OPTIONS, DEFAULT_BATCH } from '../constants/academic';
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
@@ -39,7 +10,10 @@ export const RegisterPage = () => {
   const [searchParams] = useSearchParams();
   const { register, loading } = useAuth();
 
-  const courseSlugParam = searchParams.get('course') || searchParams.get('redirect')?.replace('/attendance/', '') || '';
+  const redirectParam = searchParams.get('redirect') || '';
+  const courseSlugParam =
+    searchParams.get('course') ||
+    (redirectParam.startsWith('/attendance/') ? redirectParam.slice('/attendance/'.length).replace(/\/+$/, '') : '');
   const initialRole = courseSlugParam ? 'STUDENT' : (location.state?.role || 'STUDENT');
 
   const [role, setRole] = useState(initialRole);
@@ -52,10 +26,10 @@ export const RegisterPage = () => {
 
   // Student Academic Profile Fields
   const [rollNumber, setRollNumber] = useState('');
-  const [department, setDepartment] = useState('Computer Science');
+  const [department, setDepartment] = useState(DEPARTMENTS[0]);
   const [customDepartment, setCustomDepartment] = useState('');
-  const [semester, setSemester] = useState('Semester 1');
-  const [academicYear, setAcademicYear] = useState('1st Year');
+  const [semester, setSemester] = useState(SEMESTERS[0]);
+  const [academicYear, setAcademicYear] = useState(DEFAULT_BATCH);
 
   const [error, setError] = useState(null);
 
@@ -87,7 +61,7 @@ export const RegisterPage = () => {
     try {
       const selectedDept = department === 'Other' ? (customDepartment.trim() || 'Other') : department;
 
-      const newUser = await register({
+      await register({
         fullName: fullName.trim(),
         email: email.trim(),
         password,
@@ -100,10 +74,10 @@ export const RegisterPage = () => {
       });
 
       if (courseSlugParam) {
-        navigate(`/attendance/${courseSlugParam}`);
+        navigate(`/attendance/${courseSlugParam}`, { replace: true });
       } else {
-        const destination = location.state?.from || (newUser.role === 'TEACHER' ? '/teacher/dashboard' : '/student/attendance');
-        navigate(destination);
+        const destination = redirectParam || location.state?.from || '/';
+        navigate(destination, { replace: true });
       }
     } catch (err) {
       setError(err.message || 'Registration failed. Please check your inputs or try another email.');
@@ -272,16 +246,16 @@ export const RegisterPage = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
-                    Academic Year / Batch *
+                    Batch *
                   </label>
                   <select
                     value={academicYear}
                     onChange={(e) => setAcademicYear(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-border-neutral bg-surface text-sm font-medium text-text-primary focus:outline-none focus:border-primary"
                   >
-                    {ACADEMIC_YEARS.map((yr) => (
-                      <option key={yr} value={yr}>
-                        {yr}
+                    {BATCH_OPTIONS.map((batch) => (
+                      <option key={batch} value={batch}>
+                        {batch}
                       </option>
                     ))}
                   </select>

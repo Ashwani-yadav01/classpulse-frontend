@@ -79,6 +79,18 @@ export const StudentJoinPage = () => {
           <h1 className="mt-2 font-headline text-2xl font-bold text-text-primary">Join a classroom</h1>
           <p className="mt-2 text-sm leading-relaxed text-text-secondary">Enter the session PIN shared by your teacher.</p>
 
+          {user?.role === 'TEACHER' && (
+            <div className="mt-5 rounded-xl border border-border-neutral bg-surface-container p-4 space-y-2">
+              <p className="text-sm text-text-primary font-semibold">You are signed in as a Teacher.</p>
+              <p className="text-xs text-text-secondary">
+                Student Join is only for student accounts. Manage live classroom sessions from your Teacher Portal.
+              </p>
+              <Link to="/teacher/dashboard" className="inline-flex text-xs font-bold text-primary hover:underline">
+                Go to Teacher Dashboard
+              </Link>
+            </div>
+          )}
+
           {!user && (
             <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl bg-surface-container p-4">
               <p className="flex-1 text-sm text-text-secondary">Sign in or register with a student account to join.</p>

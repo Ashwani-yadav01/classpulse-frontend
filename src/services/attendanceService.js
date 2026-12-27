@@ -68,6 +68,42 @@ export const attendanceService = {
   },
 
   /**
+   * Teacher bulk-enrolls multiple students into course roster.
+   * @param {string} courseId
+   * @param {Array<{ rollNumber: string, email: string, fullName: string }>} students
+   */
+  async bulkAddStudents(courseId, students) {
+    try {
+      const response = await apiClient.post(`/attendance/courses/${courseId}/roster/bulk`, { students });
+      return response.data;
+    } catch (error) {
+      throw normalizeError(error);
+    }
+  },
+
+  /**
+   * Fetch course enrollment/attendance QR code PNG as a blob object URL.
+   * @param {string} courseId
+   * @param {number} width
+   * @param {number} height
+   */
+  async getCourseQrBlobUrl(courseId, width = 320, height = 320) {
+    try {
+      const response = await apiClient.get(`/attendance/courses/${courseId}/qr`, {
+        params: {
+          width,
+          height,
+          origin: window.location.origin,
+        },
+        responseType: 'blob',
+      });
+      return URL.createObjectURL(response.data);
+    } catch (error) {
+      throw normalizeError(error);
+    }
+  },
+
+  /**
    * Teacher retrieves enrolled students roster with attendance counters.
    * @param {string} courseId
    */

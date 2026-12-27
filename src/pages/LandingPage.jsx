@@ -1,7 +1,29 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { TeacherLanding } from '../components/home/TeacherLanding';
+import { StudentLanding } from '../components/home/StudentLanding';
+import { Spinner } from '../components/common/Feedback';
 
 export const LandingPage = () => {
+  const { user, isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Spinner size={32} />
+      </div>
+    );
+  }
+
+  if (isAuthenticated && user?.role === 'TEACHER') {
+    return <TeacherLanding user={user} />;
+  }
+
+  if (isAuthenticated && user?.role === 'STUDENT') {
+    return <StudentLanding user={user} />;
+  }
+
   return (
     <div className="w-full bg-background-primary">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-16 space-y-16 sm:space-y-20 lg:space-y-28">

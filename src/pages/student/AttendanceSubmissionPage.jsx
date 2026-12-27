@@ -21,8 +21,14 @@ export const AttendanceSubmissionPage = () => {
   const [isEnrolled, setIsEnrolled] = useState(false);
 
   // One-time self-enrollment state
-  const [rollNumber, setRollNumber] = useState('');
+  const [rollNumber, setRollNumber] = useState(user?.rollNumber || '');
   const [enrolling, setEnrolling] = useState(false);
+
+  useEffect(() => {
+    if (user?.rollNumber) {
+      setRollNumber((prev) => prev || user.rollNumber);
+    }
+  }, [user]);
 
   // Daily serial number submission state
   const [serialNo, setSerialNo] = useState('');
@@ -185,7 +191,7 @@ export const AttendanceSubmissionPage = () => {
         {successMsg && <Alert type="success" message={successMsg} onClose={() => setSuccessMsg(null)} />}
 
         {/* 1. NOT AUTHENTICATED OR NOT A STUDENT */}
-        {!isAuthenticated || user?.role !== 'STUDENT' ? (
+        {!isAuthenticated ? (
           <div className="bg-surface rounded-xl p-6 border border-border-neutral text-center space-y-4">
             <div className="w-12 h-12 mx-auto rounded-full bg-surface-container flex items-center justify-center text-primary">
               <span className="material-symbols-outlined text-2xl">account_circle</span>
@@ -193,21 +199,43 @@ export const AttendanceSubmissionPage = () => {
             <div>
               <h2 className="text-lg font-bold text-text-primary">Student Sign-In Required</h2>
               <p className="text-xs text-text-secondary mt-1">
-                You must be logged in with your student account to record attendance. Your login stays active for 30 days.
+                Only signed-in student accounts can enroll in this class or submit daily serial-number attendance. Your login stays active for 30 days.
               </p>
             </div>
-            <div className="flex items-center justify-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
-                to={`/login?redirect=/attendance/${slug}`}
+                to={`/login?redirect=${encodeURIComponent(`/attendance/${slug}`)}`}
+                state={{ role: 'STUDENT', from: `/attendance/${slug}` }}
                 className="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold transition-colors"
               >
-                Sign In to Account
+                Sign In as Student
               </Link>
               <Link
-                to={`/register?redirect=/attendance/${slug}`}
+                to={`/register?course=${encodeURIComponent(slug)}&redirect=${encodeURIComponent(`/attendance/${slug}`)}`}
+                state={{ role: 'STUDENT', from: `/attendance/${slug}` }}
                 className="px-5 py-2.5 rounded-lg bg-surface border border-border-neutral hover:bg-surface-container text-text-primary text-xs font-bold transition-colors"
               >
                 Register as Student
+              </Link>
+            </div>
+          </div>
+        ) : user?.role !== 'STUDENT' ? (
+          <div className="bg-surface rounded-xl p-6 border border-border-neutral text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-full bg-surface-container flex items-center justify-center text-primary">
+              <span className="material-symbols-outlined text-2xl">school</span>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-text-primary">Student Account Required</h2>
+              <p className="text-xs text-text-secondary mt-1">
+                You are currently signed in as a <strong>Teacher</strong>. Only signed-in student accounts can register into a class or submit serial-number attendance from this link.
+              </p>
+            </div>
+            <div className="pt-2">
+              <Link
+                to="/teacher/attendance"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold transition-colors"
+              >
+                Go to Teacher Attendance
               </Link>
             </div>
           </div>
@@ -222,7 +250,9 @@ export const AttendanceSubmissionPage = () => {
               Enroll in {course.courseName}
             </h2>
             <p className="text-xs text-text-secondary">
-              Enter your official Roll Number / Student ID once. You will use this same link to fill attendance for the rest of the semester.
+              {user?.rollNumber
+                ? 'Your saved Student Roll Number is pre-filled below. Confirm once to enroll in this subject.'
+                : 'Enter your official Roll Number / Student ID once. You will use this same link for the rest of the semester.'}
             </p>
 
             <form onSubmit={handleEnroll} className="space-y-4 pt-1">

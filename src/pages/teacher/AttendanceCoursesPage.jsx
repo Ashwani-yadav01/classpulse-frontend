@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { PageShell } from '../../components/common/PageShell';
 import { Alert } from '../../components/common/Alert';
 import { Modal } from '../../components/common/Modal';
+import { CourseQrModal } from '../../components/common/CourseQrModal';
 import { attendanceService } from '../../services/attendanceService';
+import { BATCH_OPTIONS, DEFAULT_BATCH, SEMESTERS } from '../../constants/academic';
 
 export const AttendanceCoursesPage = () => {
   const navigate = useNavigate();
@@ -13,13 +15,13 @@ export const AttendanceCoursesPage = () => {
   const [successMsg, setSuccessMsg] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState(null);
+  const [qrCourse, setQrCourse] = useState(null);
 
   // New Course Form State
   const [courseName, setCourseName] = useState('');
   const [courseCode, setCourseCode] = useState('');
-  const [semester, setSemester] = useState('Semester 1');
-  const [academicYear, setAcademicYear] = useState('2026-2027');
-  const [customSlug, setCustomSlug] = useState('');
+  const [semester, setSemester] = useState(SEMESTERS[0]);
+  const [academicYear, setAcademicYear] = useState(DEFAULT_BATCH);
   const [creating, setCreating] = useState(false);
 
   const loadCourses = async () => {
@@ -54,14 +56,12 @@ export const AttendanceCoursesPage = () => {
         courseCode: courseCode.trim(),
         semester: semester.trim(),
         academicYear: academicYear.trim() || null,
-        slug: customSlug.trim() || null,
       };
       const created = await attendanceService.createCourse(payload);
       setSuccessMsg(`Course "${created.courseName}" created successfully!`);
       setIsModalOpen(false);
       setCourseName('');
       setCourseCode('');
-      setCustomSlug('');
       loadCourses();
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err) {
@@ -153,7 +153,7 @@ export const AttendanceCoursesPage = () => {
                       {course.courseName}
                     </h3>
                     {course.academicYear && (
-                      <p className="text-xs text-text-secondary mt-0.5">Academic Year: {course.academicYear}</p>
+                      <p className="text-xs text-text-secondary mt-0.5">Batch: {course.academicYear}</p>
                     )}
                   </div>
 
@@ -161,21 +161,32 @@ export const AttendanceCoursesPage = () => {
                   <div className="p-2.5 rounded-lg bg-surface-container-low border border-border-light text-xs">
                     <div className="text-[11px] font-semibold text-text-secondary mb-1 flex items-center gap-1">
                       <span className="material-symbols-outlined text-[14px] text-primary">link</span>
-                      Permanent Semester URL:
+                      Permanent Enrollment &amp; Attendance Link:
                     </div>
                     <div className="flex items-center justify-between gap-2 bg-surface px-2 py-1.5 rounded border border-border-light font-mono text-[11px] text-text-primary truncate">
                       <span className="truncate">/attendance/{course.slug}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyUrl(course.slug)}
-                        title="Copy full attendance URL"
-                        className="text-primary hover:text-primary-active shrink-0 flex items-center gap-0.5 font-sans font-semibold cursor-pointer"
-                      >
-                        <span className="material-symbols-outlined text-[15px]">
-                          {copiedSlug === course.slug ? 'check' : 'content_copy'}
-                        </span>
-                        <span>{copiedSlug === course.slug ? 'Copied' : 'Copy'}</span>
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyUrl(course.slug)}
+                          title="Copy full attendance URL"
+                          className="text-primary hover:text-primary-active shrink-0 flex items-center gap-0.5 font-sans font-semibold cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[15px]">
+                            {copiedSlug === course.slug ? 'check' : 'content_copy'}
+                          </span>
+                          <span>{copiedSlug === course.slug ? 'Copied' : 'Copy'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setQrCourse(course)}
+                          title="Show QR code for enrollment"
+                          className="text-primary hover:text-primary-active shrink-0 flex items-center gap-0.5 font-sans font-semibold cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[15px]">qr_code_2</span>
+                          <span>QR</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -267,31 +278,21 @@ export const AttendanceCoursesPage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-text-primary uppercase tracking-wider mb-1">
-                Academic Year
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. 2026-2027"
-                value={academicYear}
-                onChange={(e) => setAcademicYear(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-border-neutral text-text-primary text-sm focus:outline-none focus:border-primary"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-text-primary uppercase tracking-wider mb-1">
-                Custom URL Slug (Optional)
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. cs301-sem3"
-                value={customSlug}
-                onChange={(e) => setCustomSlug(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-border-neutral text-text-primary text-sm focus:outline-none focus:border-primary"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-text-primary uppercase tracking-wider mb-1">
+              Batch *
+            </label>
+            <select
+              value={academicYear}
+              onChange={(e) => setAcademicYear(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-border-neutral text-text-primary text-sm focus:outline-none focus:border-primary"
+            >
+              {BATCH_OPTIONS.map((batch) => (
+                <option key={batch} value={batch}>
+                  {batch}
+                </option>
+              ))}
+            </select>
           </div>
 
           <p className="text-xs text-text-secondary">
@@ -323,6 +324,12 @@ export const AttendanceCoursesPage = () => {
           </div>
         </form>
       </Modal>
+
+      <CourseQrModal
+        isOpen={Boolean(qrCourse)}
+        onClose={() => setQrCourse(null)}
+        course={qrCourse}
+      />
     </PageShell>
   );
 };

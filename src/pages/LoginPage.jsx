@@ -1,17 +1,23 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Alert } from '../components/common/Alert';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { login, loading } = useAuth();
+
+  const redirectParam = searchParams.get('redirect') || '';
+  const inferredRole = redirectParam.startsWith('/attendance/') || redirectParam.startsWith('/student') || redirectParam.startsWith('/join')
+    ? 'STUDENT'
+    : (location.state?.role || 'TEACHER');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [rolePreference, setRolePreference] = useState(location.state?.role || 'TEACHER');
+  const [rolePreference, setRolePreference] = useState(inferredRole);
   const [error, setError] = useState(null);
 
   const handleSubmit = async (e) => {
@@ -23,9 +29,9 @@ export const LoginPage = () => {
 
     setError(null);
     try {
-      const loggedUser = await login(email.trim(), password);
-      const destination = location.state?.from || (loggedUser.role === 'TEACHER' ? '/teacher/dashboard' : '/join');
-      navigate(destination);
+      await login(email.trim(), password);
+      const destination = redirectParam || location.state?.from || '/';
+      navigate(destination, { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid email or password.');
     }
@@ -137,8 +143,8 @@ export const LoginPage = () => {
         <div className="text-center pt-4 border-t border-border-neutral/60 font-body-sm text-body-sm text-text-secondary">
           Don't have an account yet?{' '}
           <Link
-            to="/register"
-            state={{ role: rolePreference }}
+            to={redirectParam ? `/register?redirect=${encodeURIComponent(redirectParam)}` : '/register'}
+            state={{ role: rolePreference, from: location.state?.from }}
             className="text-primary hover:text-secondary font-bold ml-1 transition-colors hover:underline"
           >
             Create account

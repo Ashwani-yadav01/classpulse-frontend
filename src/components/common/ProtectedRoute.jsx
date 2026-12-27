@@ -28,7 +28,7 @@ export const ProtectedRoute = ({ children, requiredRole = null }) => {
   if (requiredRole && user.role !== requiredRole) {
     // If student tries to access teacher portal
     if (requiredRole === 'TEACHER') {
-      return <Navigate to="/join" replace />;
+      return <Navigate to="/student/attendance" replace />;
     }
     // If teacher tries to access student-only route
     if (requiredRole === 'STUDENT') {

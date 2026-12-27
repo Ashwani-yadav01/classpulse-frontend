@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { PageShell } from '../../components/common/PageShell';
 import { Alert } from '../../components/common/Alert';
 import { Modal } from '../../components/common/Modal';
+import { CourseQrModal } from '../../components/common/CourseQrModal';
 import { attendanceService } from '../../services/attendanceService';
 
 export const AttendanceCourseDetailPage = () => {
@@ -33,7 +34,12 @@ export const AttendanceCourseDetailPage = () => {
   const [loadingInspect, setLoadingInspect] = useState(false);
 
   // Modals
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isAddStudentOpen, setIsAddStudentOpen] = useState(false);
+  const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
+  const [bulkText, setBulkText] = useState('');
+  const [bulkImporting, setBulkImporting] = useState(false);
+  const [bulkResult, setBulkResult] = useState(null);
   const [isDeductModalOpen, setIsDeductModalOpen] = useState(false);
   const [selectedRecordForDeduct, setSelectedRecordForDeduct] = useState(null);
   const [deductReason, setDeductReason] = useState('Duplicate serial number proxy violation');
@@ -226,6 +232,56 @@ export const AttendanceCourseDetailPage = () => {
     setTimeout(() => setCopiedUrl(false), 2500);
   };
 
+  const parseBulkStudents = (raw) => {
+    return raw
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.toLowerCase().startsWith('roll'))
+      .map((line) => {
+        const parts = line.includes('\t') ? line.split('\t') : line.split(',');
+        return {
+          rollNumber: (parts[0] || '').trim(),
+          fullName: (parts[1] || '').trim(),
+          email: (parts[2] || '').trim(),
+        };
+      })
+      .filter((s) => s.rollNumber || s.fullName || s.email);
+  };
+
+  const handleBulkCsvFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    setBulkText(text);
+    setBulkResult(null);
+  };
+
+  const handleBulkImport = async (e) => {
+    e.preventDefault();
+    const parsed = parseBulkStudents(bulkText);
+    if (parsed.length === 0) {
+      setError('Please enter or upload at least one student row (RollNumber, Full Name, Email).');
+      return;
+    }
+
+    setBulkImporting(true);
+    setError(null);
+    setBulkResult(null);
+    try {
+      const res = await attendanceService.bulkAddStudents(courseId, parsed);
+      setBulkResult(res);
+      if (res.enrolledCount > 0) {
+        setSuccessMsg(`Enrolled ${res.enrolledCount} student(s)${res.skippedCount ? `, skipped ${res.skippedCount}` : ''}.`);
+        const rosterData = await attendanceService.getCourseRoster(courseId);
+        setRoster(rosterData || []);
+      }
+    } catch (err) {
+      setError(err.message || 'Bulk enrollment failed.');
+    } finally {
+      setBulkImporting(false);
+    }
+  };
+
   if (loading) {
     return (
       <PageShell>
@@ -306,16 +362,26 @@ export const AttendanceCourseDetailPage = () => {
                 </span>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={handleCopyUrl}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-surface border border-border-neutral text-xs font-semibold text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[16px]">
-                {copiedUrl ? 'check' : 'content_copy'}
-              </span>
-              <span>{copiedUrl ? 'Copied to Clipboard' : 'Copy Student Link'}</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleCopyUrl}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-surface border border-border-neutral text-xs font-semibold text-primary hover:bg-surface-container transition-colors shrink-0 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">
+                  {copiedUrl ? 'check' : 'content_copy'}
+                </span>
+                <span>{copiedUrl ? 'Copied Link' : 'Copy Student Link'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsQrModalOpen(true)}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover transition-colors shrink-0 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">qr_code_2</span>
+                <span>Show QR</span>
+              </button>
+            </div>
           </div>
 
           {/* Navigation Tabs */}
@@ -772,14 +838,27 @@ export const AttendanceCourseDetailPage = () => {
                   Lifetime attendance counters, present/absent days, and proxy violation default counts.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsAddStudentOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[16px]">person_add</span>
-                Enroll Student
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBulkResult(null);
+                    setIsBulkModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface border border-border-neutral hover:bg-surface-container text-text-primary text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[16px]">upload_file</span>
+                  Bulk CSV / Paste
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsAddStudentOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[16px]">person_add</span>
+                  Enroll Student
+                </button>
+              </div>
             </div>
 
             <div className="bg-surface rounded-xl border border-border-neutral overflow-hidden shadow-xs">
@@ -1042,6 +1121,87 @@ export const AttendanceCourseDetailPage = () => {
             )}
           </div>
         )}
+      </Modal>
+
+      <CourseQrModal
+        isOpen={isQrModalOpen}
+        onClose={() => setIsQrModalOpen(false)}
+        course={course}
+      />
+
+      {/* Bulk CSV / Paste Enroll Modal */}
+      <Modal
+        isOpen={isBulkModalOpen}
+        onClose={() => setIsBulkModalOpen(false)}
+        title="Bulk Enroll Students (CSV or Paste)"
+        maxWidth="560px"
+      >
+        <form onSubmit={handleBulkImport} className="space-y-4">
+          <p className="text-xs text-text-secondary">
+            Paste one student per line as <code className="font-mono bg-surface-container px-1 py-0.5 rounded">RollNumber, Full Name, Email</code> or upload a <code className="font-mono bg-surface-container px-1 py-0.5 rounded">.csv</code> file.
+          </p>
+
+          <div>
+            <label className="block text-xs font-semibold text-text-primary uppercase tracking-wider mb-1">
+              Upload CSV File (Optional)
+            </label>
+            <input
+              type="file"
+              accept=".csv,.txt"
+              onChange={handleBulkCsvFile}
+              className="block w-full text-xs text-text-secondary file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-border-neutral file:text-xs file:font-semibold file:bg-surface-container file:text-text-primary hover:file:bg-surface-container-high cursor-pointer"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-text-primary uppercase tracking-wider mb-1">
+              Student Rows *
+            </label>
+            <textarea
+              rows={6}
+              value={bulkText}
+              onChange={(e) => setBulkText(e.target.value)}
+              placeholder={`2025CS001, Ada Lovelace, ada@college.edu\n2025CS002, Alan Turing, alan@college.edu`}
+              className="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-border-neutral text-xs font-mono text-text-primary focus:outline-none focus:border-primary"
+            />
+            <div className="text-[11px] text-text-secondary mt-1">
+              Detected rows: <strong>{parseBulkStudents(bulkText).length}</strong>
+            </div>
+          </div>
+
+          {bulkResult && (
+            <div className="p-3 rounded-lg bg-surface-container-low border border-border-light text-xs space-y-1.5">
+              <div className="font-bold text-text-primary">
+                Enrolled: <span className="text-green-700">{bulkResult.enrolledCount}</span> &bull; Skipped:{' '}
+                <span className="text-amber-700">{bulkResult.skippedCount}</span>
+              </div>
+              {bulkResult.errors?.length > 0 && (
+                <ul className="list-disc pl-4 text-red-700 space-y-0.5 max-h-28 overflow-y-auto">
+                  {bulkResult.errors.map((errLine, idx) => (
+                    <li key={idx}>{errLine}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border-neutral">
+            <button
+              type="button"
+              onClick={() => setIsBulkModalOpen(false)}
+              className="px-4 py-2 rounded-lg text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer"
+            >
+              Close
+            </button>
+            <button
+              type="submit"
+              disabled={bulkImporting}
+              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {bulkImporting ? 'Importing...' : 'Import Students'}
+            </button>
+          </div>
+        </form>
       </Modal>
     </PageShell>
   );
