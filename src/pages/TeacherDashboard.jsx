@@ -14,6 +14,7 @@ export const TeacherDashboard = () => {
     loadRecentSessions,
     createSession,
     closeSession,
+    deleteSession,
     loading,
     error: authError,
   } = useTeacherAuth();
@@ -66,6 +67,18 @@ export const TeacherDashboard = () => {
     navigator.clipboard.writeText(pin);
     setCopiedPin(true);
     setTimeout(() => setCopiedPin(false), 2000);
+  };
+
+  const handleDeleteSession = async (sess) => {
+    if (!window.confirm(`Delete session "${sess.title}" and all its activities/responses? This cannot be undone.`)) {
+      return;
+    }
+    setFormError(null);
+    try {
+      await deleteSession(sess.id);
+    } catch (err) {
+      setFormError(err.message || 'Failed to delete session.');
+    }
   };
 
   const activeSession = recentSessions.find((s) => s.status === 'ACTIVE') || null;
@@ -195,11 +208,10 @@ export const TeacherDashboard = () => {
           </div>
         </section>
 
-        {/* 3. Main Dashboard Body: 2-Column Responsive Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* 3. Main Dashboard Body */}
+        <div className="space-y-6">
 
-          {/* Left Column (8 cols on desktop): Active Session, Create Form, Recent Sessions */}
-          <div className="lg:col-span-8 min-w-0 space-y-6">
+          <div className="min-w-0 space-y-6">
 
             {/* Active Live Session Card (Hero status) */}
             {activeSession && (
@@ -276,6 +288,14 @@ export const TeacherDashboard = () => {
                   >
                     <span className="material-symbols-outlined text-[20px]">stop_circle</span>
                   </button>
+                  <button
+                    className="h-12 px-4 rounded-xl bg-surface-container hover:bg-error/10 text-error flex items-center justify-center border border-border-neutral transition-colors cursor-pointer"
+                    onClick={() => handleDeleteSession(activeSession)}
+                    title="Delete Session"
+                    type="button"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">delete</span>
+                  </button>
                 </div>
               </section>
             )}
@@ -344,22 +364,22 @@ export const TeacherDashboard = () => {
               </form>
             </section>
 
-            {/* Recent Classroom Sessions Archive */}
+            {/* Previous Classroom Sessions Archive */}
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-headline text-lg sm:text-xl font-bold text-text-primary">
-                  Recent Classroom Sessions
+                  Previous Classroom Sessions
                 </h2>
-                <span className="text-xs text-text-secondary">24-hour retention</span>
+                <span className="text-xs text-text-secondary">{completedSessions.length} saved</span>
               </div>
 
               {completedSessions.length === 0 && !activeSession ? (
                 <div className="p-8 text-center rounded-2xl bg-surface border border-dashed border-border-neutral text-text-secondary text-sm">
-                  No recent classroom sessions recorded. Create your first session above!
+                  No previous classroom sessions recorded. Create your first session above!
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {completedSessions.slice(0, 5).map((sess) => (
+                  {completedSessions.map((sess) => (
                     <div key={sess.id} className="rounded-2xl bg-surface p-5 shadow-sm border border-border-neutral hover:border-primary/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="min-w-0 flex-1 space-y-1">
                         <h3 className="font-headline text-base font-bold text-text-primary truncate">
@@ -377,9 +397,9 @@ export const TeacherDashboard = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <button
-                          className="h-10 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-text-primary text-xs font-bold flex items-center gap-1.5 transition-colors border border-border-neutral"
+                          className="h-10 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-text-primary text-xs font-bold flex items-center gap-1.5 transition-colors border border-border-neutral cursor-pointer"
                           onClick={() => navigate(`/teacher/sessions/${sess.id}`)}
                           type="button"
                         >
@@ -387,39 +407,27 @@ export const TeacherDashboard = () => {
                           <span>View Deck</span>
                         </button>
                         <button
-                          className="h-10 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-text-primary text-xs font-bold flex items-center gap-1.5 transition-colors border border-border-neutral"
+                          className="h-10 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-text-primary text-xs font-bold flex items-center gap-1.5 transition-colors border border-border-neutral cursor-pointer"
                           onClick={() => handleReuse(sess.id)}
                           type="button"
                         >
                           <span className="material-symbols-outlined text-[16px]">content_copy</span>
                           <span>Clone</span>
                         </button>
+                        <button
+                          className="h-10 px-3.5 rounded-xl bg-surface-container hover:bg-error/10 text-error text-xs font-bold flex items-center gap-1.5 transition-colors border border-border-neutral cursor-pointer"
+                          onClick={() => handleDeleteSession(sess)}
+                          title="Delete Session"
+                          type="button"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">delete</span>
+                          <span>Delete</span>
+                        </button>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
-            </section>
-          </div>
-
-          {/* Right Column (4 cols on desktop): Random Picker Widget & Pedagogical Guide */}
-          <div className="lg:col-span-4 min-w-0 space-y-6">
-
-            {/* Quick Lecturer Pedagogical Tips */}
-            <section className="rounded-2xl bg-surface p-6 shadow-sm border border-border-neutral space-y-3">
-              <div className="flex items-center gap-2 text-primary">
-                <span className="material-symbols-outlined text-[20px]">lightbulb</span>
-                <h3 className="font-headline text-sm font-bold text-text-primary uppercase tracking-wider">
-                  Pedagogy Best Practice
-                </h3>
-              </div>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Trigger a 30-second opinion poll right after introducing difficult proofs or concepts. Real-time data exposes misconceptions before they solidify.
-              </p>
-              <div className="pt-2 border-t border-border-neutral/60 text-xs font-bold text-primary flex items-center gap-1">
-                <span>Explore all 7 active tools</span>
-                <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-              </div>
             </section>
           </div>
         </div>

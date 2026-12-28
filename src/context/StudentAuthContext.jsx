@@ -3,7 +3,6 @@ import {
   getParticipantSessionData,
   setParticipantSessionData,
   clearParticipantSessionData,
-  getAuthToken,
 } from '../services/authStorage';
 import { participantService } from '../services/participantService';
 import { wsService } from '../services/websocketService';
@@ -34,8 +33,8 @@ export const StudentAuthProvider = ({ children }) => {
       try {
         const me = await participantService.getMe(stored.participantToken);
         setDisplayName(me.displayName);
-        // Connect WebSocket
-        wsService.connect({ participantToken: stored.participantToken, authToken: getAuthToken() });
+        // Connect WebSocket scoped to participant token
+        wsService.connect({ participantToken: stored.participantToken, authToken: '' });
         return true;
       } catch (err) {
         console.warn('Participant session token expired or invalid:', err);
@@ -70,8 +69,8 @@ export const StudentAuthProvider = ({ children }) => {
         participantToken: token,
       });
 
-      // Connect WebSocket
-      wsService.connect({ participantToken: token, authToken: getAuthToken() });
+      // Connect WebSocket scoped to participant token
+      wsService.connect({ participantToken: token, authToken: '' });
       return response;
     } catch (err) {
       setError(err.message || 'Failed to join session');
@@ -81,7 +80,10 @@ export const StudentAuthProvider = ({ children }) => {
     }
   };
 
-  const leaveSession = () => {
+  const leaveSession = async () => {
+    if (participantToken) {
+      await participantService.leaveSession(participantToken);
+    }
     if (currentSessionId) {
       clearParticipantSessionData(currentSessionId);
     }

@@ -2,15 +2,15 @@ import React, { useEffect } from 'react';
 
 export const Modal = ({ isOpen, onClose, title, children, maxWidth = '560px' }) => {
   useEffect(() => {
+    if (!isOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
@@ -21,6 +21,7 @@ export const Modal = ({ isOpen, onClose, title, children, maxWidth = '560px' }) 
     <div
       role="dialog"
       aria-modal="true"
+      aria-label={title}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#242321]/45 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -35,6 +36,7 @@ export const Modal = ({ isOpen, onClose, title, children, maxWidth = '560px' }) 
             {title}
           </h3>
           <button
+            type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
             aria-label="Close modal"

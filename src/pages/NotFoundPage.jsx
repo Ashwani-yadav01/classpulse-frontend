@@ -1,7 +1,9 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 export const NotFoundPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-16 bg-background-primary">
       <div className="max-w-md w-full bg-surface rounded-2xl p-8 sm:p-12 border border-border-neutral shadow-sm text-center space-y-6">
@@ -30,7 +32,7 @@ export const NotFoundPage = () => {
             <span>Back to Home</span>
           </Link>
           <button
-            onClick={() => window.history.back()}
+            onClick={() => navigate(location.key !== 'default' ? -1 : '/')}
             className="h-12 px-6 rounded-lg bg-surface hover:bg-surface-container border border-border-neutral text-text-primary font-label-md text-label-md font-bold flex items-center justify-center gap-2 transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">arrow_back</span>

@@ -124,6 +124,32 @@ export const TeacherAuthProvider = ({ children }) => {
     }
   };
 
+  const deleteSession = async (sessionId) => {
+    const targetId = sessionId || currentSessionId;
+    if (!targetId) return;
+
+    setLoading(true);
+    setError(null);
+    try {
+      await sessionService.deleteSession(targetId, {
+        teacherToken: getTeacherToken(targetId) || teacherToken,
+        teacherKey: teacherMasterKey,
+      });
+      setRecentSessions((prev) => prev.filter((s) => s.id !== targetId));
+      if (currentSessionId === targetId) {
+        setCurrentSessionIdState('');
+        persistCurrentSessionId('');
+        setCurrentSession(null);
+      }
+      persistTeacherToken('', true, targetId);
+    } catch (err) {
+      setError(err.message || 'Failed to delete session');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const logout = () => {
     clearTeacherSession();
     setTeacherTokenState('');
@@ -162,6 +188,7 @@ export const TeacherAuthProvider = ({ children }) => {
         loadRecentSessions,
         createSession,
         closeSession,
+        deleteSession,
         logout,
       }}
     >

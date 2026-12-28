@@ -9,7 +9,6 @@ export const ParticipantList = ({ sessionId, auth, onSendNudge, nudgeSent }) => 
   const [error, setError] = useState(null);
   const [revokingId, setRevokingId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterMode, setFilterMode] = useState('ALL'); // 'ALL' or 'PENDING'
 
   const fetchParticipants = useCallback(async () => {
     if (!sessionId) return;
@@ -81,40 +80,16 @@ export const ParticipantList = ({ sessionId, auth, onSendNudge, nudgeSent }) => 
             {participants.length} Online
           </span>
         </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => setFilterMode('ALL')}
-            className={`px-2.5 py-1 rounded-full font-label-sm text-label-sm font-bold transition-colors ${
-              filterMode === 'ALL'
-                ? 'bg-primary/10 text-primary'
-                : 'text-text-secondary hover:bg-surface-container font-medium'
-            }`}
-            type="button"
-          >
-            All
-          </button>
-          <button
-            onClick={() => setFilterMode('PENDING')}
-            className={`px-2.5 py-1 rounded-full font-label-sm text-label-sm transition-colors ${
-              filterMode === 'PENDING'
-                ? 'bg-primary/10 text-primary font-bold'
-                : 'text-text-secondary hover:bg-surface-container font-medium'
-            }`}
-            type="button"
-          >
-            Pending (0)
-          </button>
-          <button
-            onClick={fetchParticipants}
-            className="p-1 rounded text-text-secondary hover:text-text-primary"
-            title="Refresh stream"
-            type="button"
-          >
-            <span className={`material-symbols-outlined text-[18px] ${loading ? 'animate-spin' : ''}`}>
-              refresh
-            </span>
-          </button>
-        </div>
+        <button
+          onClick={fetchParticipants}
+          className="p-1 rounded text-text-secondary hover:text-text-primary"
+          title="Refresh participants"
+          type="button"
+        >
+          <span className={`material-symbols-outlined text-[18px] ${loading ? 'animate-spin' : ''}`}>
+            refresh
+          </span>
+        </button>
       </div>
 
       {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
@@ -128,7 +103,7 @@ export const ParticipantList = ({ sessionId, auth, onSendNudge, nudgeSent }) => 
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-9 pr-3 py-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text-primary placeholder:text-text-secondary/60 focus:outline-none focus:ring-1 focus:ring-primary border border-border-neutral"
-          placeholder="Search student name or desk..."
+          placeholder="Search participants..."
           type="text"
         />
       </div>
@@ -181,15 +156,12 @@ export const ParticipantList = ({ sessionId, auth, onSendNudge, nudgeSent }) => 
                       {p.displayName}
                     </span>
                     <span className="font-label-sm text-label-sm text-text-secondary">
-                      Active Desk • Joined {p.joinedAt ? new Date(p.joinedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'recently'}
+                      Joined {p.joinedAt ? new Date(p.joinedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'recently'}
                     </span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="px-2 py-0.5 rounded bg-success/10 text-success font-label-sm text-label-sm font-bold">
-                    Connected
-                  </span>
                   <button
                     onClick={() => handleRevoke(p.id, p.displayName)}
                     disabled={revokingId === p.id}
@@ -208,22 +180,7 @@ export const ParticipantList = ({ sessionId, auth, onSendNudge, nudgeSent }) => 
         </div>
       )}
 
-      {/* Quick Broadcast Alert to Class (Stitch zip_2 design) */}
-      <div className="mt-3 pt-3 flex items-center justify-between bg-surface-container-low rounded-lg p-2.5 border border-border-neutral">
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary text-[18px]">campaign</span>
-          <span className="font-label-md text-label-md text-text-primary font-medium">
-            Broadcast reminder to all desks
-          </span>
-        </div>
-        <button
-          onClick={onSendNudge}
-          className="px-2.5 py-1 rounded bg-surface hover:bg-surface-container font-label-sm text-label-sm font-bold text-text-primary shadow-xs transition-all border border-border-neutral"
-          type="button"
-        >
-          {nudgeSent ? 'Nudge Sent!' : 'Nudge'}
-        </button>
-      </div>
+
     </div>
   );
 };

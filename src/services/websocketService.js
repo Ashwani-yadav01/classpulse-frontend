@@ -43,8 +43,8 @@ export class WebSocketManager {
    * @param {string} [customWsUrl]
    */
   connect(credentials, customWsUrl = DEFAULT_WS_URL) {
-    // If already connected with the same credentials, return
-    if (this.client && this.isConnected && JSON.stringify(this.credentials) === JSON.stringify(credentials)) {
+    // If already active with the same credentials, return
+    if (this.client && this.client.active && JSON.stringify(this.credentials) === JSON.stringify(credentials)) {
       return;
     }
 
@@ -54,7 +54,7 @@ export class WebSocketManager {
 
     this.credentials = credentials;
     const connectHeaders = {};
-    const authToken = credentials?.authToken || getAuthToken();
+    const authToken = credentials?.authToken !== undefined ? credentials.authToken : getAuthToken();
     if (authToken && authToken.trim()) {
       connectHeaders['Authorization'] = `Bearer ${authToken.trim()}`;
     }
@@ -115,7 +115,7 @@ export class WebSocketManager {
     }
     this.listeners.get(topic).add(callback);
 
-    if (this.isConnected && this.client && !this.subscriptions.has(topic)) {
+    if (this.isConnected && this.client?.connected && !this.subscriptions.has(topic)) {
       this.performSubscription(topic);
     }
 

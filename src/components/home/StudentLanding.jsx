@@ -1,9 +1,20 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { QrScannerModal } from '../common/QrScannerModal';
 
 export const StudentLanding = ({ user }) => {
   const navigate = useNavigate();
   const [courseInput, setCourseInput] = useState('');
+  const [showQrScanner, setShowQrScanner] = useState(false);
+
+  const handleQrScanned = (parsed) => {
+    setShowQrScanner(false);
+    if (parsed.type === 'session' && parsed.joinCode) {
+      navigate(`/join?code=${parsed.joinCode}`);
+    } else if (parsed.type === 'attendance' && parsed.slug) {
+      navigate(`/attendance/${parsed.slug}`);
+    }
+  };
 
   const handleOpenCourse = (e) => {
     e.preventDefault();
@@ -61,6 +72,14 @@ export const StudentLanding = ({ user }) => {
               <span className="material-symbols-outlined text-[18px]">pin</span>
               <span>Join Live Session</span>
             </Link>
+            <button
+              type="button"
+              onClick={() => setShowQrScanner(true)}
+              className="h-11 px-5 rounded-xl bg-surface-container hover:bg-surface-container-high border border-border-neutral text-primary text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+              <span>Scan QR</span>
+            </button>
           </div>
         </section>
 
@@ -136,6 +155,14 @@ export const StudentLanding = ({ user }) => {
           </Link>
         </section>
       </div>
+
+      <QrScannerModal
+        isOpen={showQrScanner}
+        onClose={() => setShowQrScanner(false)}
+        onScan={handleQrScanned}
+        title="Scan Classroom or Attendance QR"
+        description="Point your camera at a live session QR or course attendance QR code."
+      />
     </div>
   );
 };

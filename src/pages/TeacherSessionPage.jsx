@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTeacherAuth } from '../context/TeacherAuthContext';
 import { getTeacherToken, getAuthToken } from '../services/authStorage';
@@ -14,7 +14,7 @@ import { ParticipantList } from '../components/participants/ParticipantList';
 export const TeacherSessionPage = () => {
   const { sessionId } = useParams();
   const navigate = useNavigate();
-  const { teacherToken, teacherMasterKey, currentSession } = useTeacherAuth();
+  const { teacherToken, teacherMasterKey, currentSession, deleteSession } = useTeacherAuth();
 
   const [sessionData, setSessionData] = useState(currentSession || null);
   const [activities, setActivities] = useState([]);
@@ -29,7 +29,10 @@ export const TeacherSessionPage = () => {
   const [nudgeSent, setNudgeSent] = useState(false);
 
   const effectiveTeacherToken = teacherToken || getTeacherToken(sessionId);
-  const auth = { teacherToken: effectiveTeacherToken, teacherKey: teacherMasterKey };
+  const auth = useMemo(
+    () => ({ teacherToken: effectiveTeacherToken, teacherKey: teacherMasterKey }),
+    [effectiveTeacherToken, teacherMasterKey],
+  );
 
   // Fetch session and activities
   const fetchSessionAndActivities = useCallback(async () => {
@@ -56,7 +59,7 @@ export const TeacherSessionPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [sessionId, effectiveTeacherToken, teacherMasterKey]);
+  }, [sessionId, auth, selectedActivityId]);
 
   useEffect(() => {
     fetchSessionAndActivities();
@@ -85,7 +88,7 @@ export const TeacherSessionPage = () => {
     return () => {
       unsubSession();
     };
-  }, [sessionId, teacherToken, teacherMasterKey, fetchSessionAndActivities, navigate]);
+  }, [sessionId, auth, fetchSessionAndActivities, navigate]);
 
   const handleCopyCode = () => {
     if (sessionData?.joinCode) {
@@ -104,6 +107,33 @@ export const TeacherSessionPage = () => {
       setSessionData(closed);
     } catch (err) {
       setError(err.message || 'Failed to close session.');
+    }
+  };
+
+  const handleDeleteSession = async () => {
+    if (!window.confirm('Permanently delete this session and all its activities and responses?')) {
+      return;
+    }
+    setError(null);
+    try {
+      await deleteSession(sessionId);
+      navigate('/teacher/dashboard');
+    } catch (err) {
+      setError(err.message || 'Failed to delete session.');
+    }
+  };
+
+  const handleDeleteActivityCard = async (e, act) => {
+    e.stopPropagation();
+    if (!window.confirm(`Permanently delete "${act.title}"? All submitted responses will be removed.`)) {
+      return;
+    }
+    setError(null);
+    try {
+      await activityService.deleteActivity(sessionId, act.id, auth);
+      handleActivityDeleted(act.id);
+    } catch (err) {
+      setError(err.message || 'Failed to delete activity.');
     }
   };
 
@@ -263,6 +293,15 @@ export const TeacherSessionPage = () => {
                   <span>End Session</span>
                 </button>
               )}
+              <button
+                onClick={handleDeleteSession}
+                className="h-10 px-3 rounded-xl bg-surface-container text-error hover:bg-error/10 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-border-neutral transition-colors cursor-pointer"
+                title="Delete Session"
+                type="button"
+              >
+                <span className="material-symbols-outlined text-[18px]">delete</span>
+                <span className="hidden sm:inline">Delete</span>
+              </button>
             </div>
           </div>
 
@@ -346,7 +385,19 @@ export const TeacherSessionPage = () => {
                           </div>
                           <div className="mt-3 flex items-center justify-between text-[11px] text-white/90 pt-2 border-t border-white/20">
                             <span>Live Tally</span>
-                            <span className="font-bold underline">Selected</span>
+                            <div className="flex items-center gap-2">
+                              <span
+                                role="button"
+                                tabIndex={0}
+                                onClick={(e) => handleDeleteActivityCard(e, act)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleDeleteActivityCard(e, act)}
+                                className="inline-flex items-center text-white/80 hover:text-white cursor-pointer"
+                                title="Delete activity"
+                              >
+                                <span className="material-symbols-outlined text-[15px]">delete</span>
+                              </span>
+                              <span className="font-bold underline">Selected</span>
+                            </div>
                           </div>
                         </button>
                       );
@@ -377,7 +428,19 @@ export const TeacherSessionPage = () => {
                           </div>
                           <div className="mt-3 flex items-center justify-between text-[11px] text-text-secondary pt-2 border-t border-border-neutral/60">
                             <span>Concluded</span>
-                            <span className="text-primary font-bold">Review</span>
+                            <div className="flex items-center gap-2">
+                              <span
+                                role="button"
+                                tabIndex={0}
+                                onClick={(e) => handleDeleteActivityCard(e, act)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleDeleteActivityCard(e, act)}
+                                className="inline-flex items-center text-text-secondary hover:text-error cursor-pointer"
+                                title="Delete activity"
+                              >
+                                <span className="material-symbols-outlined text-[15px]">delete</span>
+                              </span>
+                              <span className="text-primary font-bold">Review</span>
+                            </div>
                           </div>
                         </button>
                       );
@@ -408,7 +471,19 @@ export const TeacherSessionPage = () => {
                         </div>
                         <div className="mt-3 flex items-center justify-between text-[11px] text-text-secondary pt-2 border-t border-border-neutral/60">
                           <span>Unstarted</span>
-                          <span className="text-primary font-bold">Select</span>
+                          <div className="flex items-center gap-2">
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              onClick={(e) => handleDeleteActivityCard(e, act)}
+                              onKeyDown={(e) => e.key === 'Enter' && handleDeleteActivityCard(e, act)}
+                              className="inline-flex items-center text-text-secondary hover:text-error cursor-pointer"
+                              title="Delete activity"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">delete</span>
+                            </span>
+                            <span className="text-primary font-bold">Select</span>
+                          </div>
                         </div>
                       </button>
                     );

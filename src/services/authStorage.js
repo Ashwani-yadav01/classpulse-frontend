@@ -126,7 +126,8 @@ const participantStorageKey = (sessionId) => `classpulse_participant_${sessionId
 
 export const getParticipantSessionData = (sessionId) => {
   if (!sessionId) return null;
-  const raw = sessionStorage.getItem(participantStorageKey(sessionId));
+  const raw = sessionStorage.getItem(participantStorageKey(sessionId))
+    || localStorage.getItem(participantStorageKey(sessionId));
   if (!raw) return null;
   try {
     return JSON.parse(raw);
@@ -138,10 +139,13 @@ export const getParticipantSessionData = (sessionId) => {
 
 export const setParticipantSessionData = (sessionId, data) => {
   if (!sessionId || !data) return;
-  sessionStorage.setItem(participantStorageKey(sessionId), JSON.stringify(data));
+  const serialized = JSON.stringify(data);
+  sessionStorage.setItem(participantStorageKey(sessionId), serialized);
+  localStorage.setItem(participantStorageKey(sessionId), serialized);
 };
 
 export const clearParticipantSessionData = (sessionId) => {
   if (!sessionId) return;
   sessionStorage.removeItem(participantStorageKey(sessionId));
+  localStorage.removeItem(participantStorageKey(sessionId));
 };

@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStudentAuth } from '../context/StudentAuthContext';
 import { activityService } from '../services/activityService';
 import { wsService } from '../services/websocketService';
-import { getAuthToken } from '../services/authStorage';
+import { getParticipantSessionData } from '../services/authStorage';
 import { Alert } from '../components/common/Alert';
 import { StudentActivityView } from '../components/activities/student/StudentActivityView';
 
@@ -21,13 +21,19 @@ export const StudentSessionPage = () => {
   const [sessionClosed, setSessionClosed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState('live'); // 'join' or 'live'
   const [lecturePace, setLecturePace] = useState('normal'); // 'slow', 'normal', 'fast'
   const [paceFeedbackSent, setPaceFeedbackSent] = useState(false);
+  const [wsConnected, setWsConnected] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const activeActivityIdRef = useRef(null);
+
+  useEffect(() => {
+    activeActivityIdRef.current = activeActivity?.id || null;
+  }, [activeActivity?.id]);
 
   // Initialize participant and load active activity
   const refreshActiveActivity = useCallback(async (token) => {
-    const pToken = token || participantToken;
+    const pToken = token || participantToken || getParticipantSessionData(sessionId)?.participantToken;
     if (!sessionId || !pToken) return;
 
     try {
@@ -57,7 +63,8 @@ export const StudentSessionPage = () => {
         return;
       }
 
-      await refreshActiveActivity();
+      const storedToken = getParticipantSessionData(sessionId)?.participantToken;
+      await refreshActiveActivity(storedToken);
       if (active) setLoading(false);
     };
 
@@ -66,47 +73,95 @@ export const StudentSessionPage = () => {
     return () => {
       active = false;
     };
-  }, [sessionId, initForSession, navigate, refreshActiveActivity]);
+  }, [sessionId, initForSession, navigate]);
 
-  // STOMP WebSocket Live Subscriptions
+  // STOMP WebSocket Session Subscription (kept stable across activity changes)
   useEffect(() => {
     if (!sessionId || !participantToken) return;
 
-    wsService.connect({ participantToken, authToken: getAuthToken() });
+    wsService.connect({ participantToken, authToken: '' });
 
-    // 1. Session Topic Subscription
+    const unsubConn = wsService.onConnectionChange((connected) => {
+      setWsConnected(connected);
+      if (connected) {
+        refreshActiveActivity(participantToken);
+      }
+    });
+
     const unsubSession = wsService.subscribe(`/topic/sessions/${sessionId}`, (event) => {
       if (event?.eventType === 'ACTIVITY_ACTIVATED') {
-        refreshActiveActivity();
+        if (event.payload?.activity) {
+          setActiveActivity(event.payload.activity);
+        } else {
+          refreshActiveActivity(participantToken);
+        }
       } else if (event?.eventType === 'ACTIVITY_CLOSED') {
         setActiveActivity(null);
+      } else if (event?.eventType === 'ACTIVITY_DELETED') {
+        if (!event.payload?.activityId || event.payload.activityId === activeActivityIdRef.current) {
+          setActiveActivity(null);
+        }
+      } else if (event?.eventType === 'RESULT_VISIBILITY_CHANGED') {
+        if (event.payload?.activity) {
+          setActiveActivity(event.payload.activity);
+        } else {
+          refreshActiveActivity(participantToken);
+        }
       } else if (event?.eventType === 'SESSION_CLOSED') {
         setSessionClosed(true);
       }
     });
 
-    // 2. Active Activity Topic Subscription
-    let unsubActivity = null;
-    if (activeActivity?.id) {
-      unsubActivity = wsService.subscribe(
-        `/topic/sessions/${sessionId}/activities/${activeActivity.id}`,
-        (event) => {
-          if (event?.eventType === 'RESULT_VISIBILITY_CHANGED') {
-            refreshActiveActivity();
+    return () => {
+      unsubConn();
+      unsubSession();
+    };
+  }, [sessionId, participantToken, refreshActiveActivity]);
+
+  // STOMP WebSocket Active Activity Subscription (visibility updates)
+  useEffect(() => {
+    if (!sessionId || !participantToken || !activeActivity?.id) return;
+
+    const unsubActivity = wsService.subscribe(
+      `/topic/sessions/${sessionId}/activities/${activeActivity.id}`,
+      (event) => {
+        if (event?.eventType === 'RESULT_VISIBILITY_CHANGED') {
+          if (event.payload?.activity) {
+            setActiveActivity(event.payload.activity);
+          } else {
+            refreshActiveActivity(participantToken);
           }
         }
-      );
-    }
+      }
+    );
 
     return () => {
-      unsubSession();
-      if (unsubActivity) unsubActivity();
+      unsubActivity();
     };
   }, [sessionId, participantToken, activeActivity?.id, refreshActiveActivity]);
 
-  const handleLeave = () => {
-    leaveSession();
-    navigate('/join');
+  // Fallback polling only when WebSocket is disconnected
+  useEffect(() => {
+    if (loading || sessionClosed || wsConnected || !sessionId || !participantToken) return;
+
+    const timer = setInterval(() => {
+      refreshActiveActivity(participantToken);
+    }, 4000);
+
+    return () => clearInterval(timer);
+  }, [loading, sessionClosed, wsConnected, sessionId, participantToken, refreshActiveActivity]);
+
+  const handleLeave = async () => {
+    setLeaving(true);
+    setError(null);
+    try {
+      await leaveSession();
+      navigate('/join');
+    } catch (err) {
+      setError(err.message || 'Could not leave the session. Please try again.');
+    } finally {
+      setLeaving(false);
+    }
   };
 
   const handlePaceSelect = (pace) => {
@@ -139,11 +194,13 @@ export const StudentSessionPage = () => {
           <p className="font-body-sm text-body-sm text-text-secondary leading-relaxed">
             The instructor has concluded this lecture. Thank you for your active participation!
           </p>
+          {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
           <button
             onClick={handleLeave}
+            disabled={leaving}
             className="w-full h-11 rounded-lg bg-primary-container hover:bg-secondary text-on-primary font-label-md text-label-md font-bold shadow-xs transition-colors"
           >
-            Return to Join Screen
+            {leaving ? 'Leaving…' : 'Leave session'}
           </button>
         </div>
       </div>
@@ -187,8 +244,9 @@ export const StudentSessionPage = () => {
             </div>
             <button
               onClick={handleLeave}
+              disabled={leaving}
               className="p-1.5 rounded-lg bg-surface text-text-secondary hover:text-error hover:bg-surface-container transition-colors border border-border-neutral shadow-xs cursor-pointer"
-              title="Leave Room"
+              title={leaving ? 'Leaving session' : 'Leave session'}
               type="button"
             >
               <span className="material-symbols-outlined text-[18px]">logout</span>
@@ -196,134 +254,20 @@ export const StudentSessionPage = () => {
           </div>
         </div>
 
-        {/* Interactive State Selector (Stitch code.html lines 37-45) */}
-        <div className="flex items-center justify-between bg-background-secondary p-1 rounded-xl shadow-inner border border-border-neutral/60">
-          <button
-            type="button"
-            onClick={() => setActiveTab('join')}
-            className={`flex-1 py-2 px-space-sm rounded-lg font-label-md text-label-md font-semibold transition-all cursor-pointer ${
-              activeTab === 'join'
-                ? 'bg-surface text-primary-container shadow-sm'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            Session Entry
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('live')}
-            className={`flex-1 py-2 px-space-sm rounded-lg font-label-md text-label-md font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              activeTab === 'live'
-                ? 'bg-surface text-primary-container shadow-sm'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            <span className="w-2 h-2 rounded-full bg-success"></span>
-            Active Poll (Live)
-          </button>
-        </div>
-
         {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
 
-        {activeTab === 'join' ? (
-          /* SECTION 1: SESSION ROSTER ENTRY INFO */
-          <div className="bg-surface rounded-xl p-4 sm:p-6 shadow-sm flex flex-col gap-space-md border border-border-neutral">
-            <div className="flex items-start justify-between">
-              <div className="flex flex-col">
-                <span className="font-label-sm text-label-sm uppercase tracking-wider text-primary-container font-bold">
-                  Classroom Connected
-                </span>
-                <h2 className="font-headline-sm text-headline-sm font-bold text-text-primary mt-0.5">
-                  Roster &amp; PIN Information
-                </h2>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary-container">
-                <span className="material-symbols-outlined text-[22px]">badge</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-space-md p-space-sm bg-surface-container rounded-lg border border-border-neutral">
-              <div className="flex flex-col min-w-0">
-                <span className="font-body-sm text-body-sm text-text-secondary truncate">
-                  Registered as: {displayName}
-                </span>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setActiveTab('live')}
-              className="w-full h-12 bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-bold shadow-sm hover:bg-secondary transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>Back to Live Activity</span>
-              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-            </button>
-          </div>
-        ) : (
-          /* SECTION 2: LIVE ACTIVITY PARTICIPATION OR UPCOMING STATE (Stitch code.html lines 103-243) */
-          <>
+        <>
             {activeActivity ? (
               <StudentActivityView
+                key={activeActivity.id}
                 activity={activeActivity}
                 sessionId={sessionId}
                 participantToken={participantToken}
                 displayName={displayName}
               />
             ) : (
-              /* SECTION 3: UPCOMING WAITING STATE CARD */
-              <div className="bg-surface rounded-xl p-4 sm:p-6 shadow-sm flex flex-col gap-space-md border border-border-neutral animate-fade-in">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-space-xs">
-                    <div className="w-2.5 h-2.5 rounded-full bg-warning animate-ping"></div>
-                    <span className="font-label-sm text-label-sm uppercase font-bold tracking-wider text-warning">
-                      Upcoming Next
-                    </span>
-                  </div>
-                  <span className="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded-full text-text-secondary">
-                    Listening for Live Updates
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <h4 className="font-headline-sm text-headline-sm font-bold text-text-primary">
-                    Waiting for the Next Activity
-                  </h4>
-                  <p className="font-body-sm text-body-sm text-text-secondary">
-                    You're successfully connected! Keep an eye on the front screen. When the instructor launches an interactive question, poll, or word cloud, it will pop up here in real time.
-                  </p>
-                </div>
-
-                {/* Pulse indicator of instructor moderating */}
-                <div className="flex items-center gap-space-md p-space-md bg-surface-container rounded-lg border border-border-neutral">
-                  <div className="relative w-10 h-10 rounded-full bg-surface flex items-center justify-center shrink-0 shadow-sm border border-border-neutral">
-                    <span className="material-symbols-outlined text-primary-container text-[20px]">
-                      psychology
-                    </span>
-                    <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-success rounded-full flex items-center justify-center text-surface text-[9px] font-bold">
-                      ✓
-                    </span>
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-label-md text-label-md font-bold text-text-primary truncate">
-                        Instructor is moderating
-                      </span>
-                      <span className="flex h-1.5 w-1.5 rounded-full bg-primary-container"></span>
-                    </div>
-                    <span className="font-body-sm text-body-sm text-text-secondary truncate text-[12px]">
-                      Activity launches automatically upon teacher activation
-                    </span>
-                  </div>
-                </div>
-
-                {/* Academic Dignity & Anonymity Assurance Banner */}
-                <div className="flex items-center gap-space-sm p-space-sm bg-background-secondary rounded-lg border border-border-neutral">
-                  <span className="material-symbols-outlined text-text-secondary text-[18px] shrink-0">
-                    visibility_off
-                  </span>
-                  <span className="font-label-sm text-label-sm text-text-secondary leading-snug">
-                    Responses are anonymized to classmates; only aggregate analytics appear on the lecture screen.
-                  </span>
-                </div>
+              <div className="rounded-xl border border-border-neutral bg-surface p-5 text-center text-text-secondary">
+                Waiting for an activity
               </div>
             )}
 
@@ -375,8 +319,7 @@ export const StudentSessionPage = () => {
                 </button>
               </div>
             </div>
-          </>
-        )}
+        </>
       </div>
     </div>
   );

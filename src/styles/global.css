@@ -18,6 +18,12 @@ html, body {
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + 1rem);
 }
 
 #root {
@@ -47,6 +53,26 @@ a:hover {
   color: var(--primary-hover);
 }
 
+img, svg, video, canvas {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+p, li, td, th, label, button, a {
+  overflow-wrap: anywhere;
+}
+
+button, input, select, textarea {
+  min-width: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
 button {
   font-family: inherit;
   cursor: pointer;
@@ -69,6 +95,19 @@ select:focus-visible {
 input, textarea, select {
   font-family: inherit;
   font-size: 0.95rem;
+}
+
+input, textarea, select {
+  max-width: 100%;
+}
+
+textarea {
+  resize: vertical;
+}
+
+::selection {
+  color: var(--on-primary);
+  background: var(--primary);
 }
 
 /* Material Symbols alignment */
@@ -231,6 +270,13 @@ input, textarea, select {
   border-color: var(--border-subtle);
 }
 
+@media (max-width: 640px) {
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
 }
 
 @layer utilities {
@@ -260,6 +306,15 @@ input, textarea, select {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 }
 

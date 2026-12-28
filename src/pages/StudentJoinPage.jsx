@@ -3,7 +3,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useStudentAuth } from '../context/StudentAuthContext';
 import { Alert } from '../components/common/Alert';
+import { QrScannerModal } from '../components/common/QrScannerModal';
 import { sessionService } from '../services/sessionService';
+import { getParticipantSessionData } from '../services/authStorage';
 
 export const StudentJoinPage = () => {
   const navigate = useNavigate();
@@ -11,20 +13,17 @@ export const StudentJoinPage = () => {
   const { user } = useAuth();
   const { joinSession, loading, error: authError } = useStudentAuth();
   const [joinCode, setJoinCode] = useState((searchParams.get('code') || '').toUpperCase().slice(0, 6));
-  const [displayName, setDisplayName] = useState(user?.fullName || '');
   const [session, setSession] = useState(null);
   const [checkingCode, setCheckingCode] = useState(false);
   const [formError, setFormError] = useState(null);
+  const [showQrScanner, setShowQrScanner] = useState(false);
   const pinInputRef = useRef(null);
-
-  useEffect(() => {
-    if (user?.fullName) setDisplayName(user.fullName);
-  }, [user]);
 
   useEffect(() => {
     const code = joinCode.trim().toUpperCase();
     if (code.length < 4) {
       setSession(null);
+      setCheckingCode(false);
       return;
     }
 
@@ -55,12 +54,12 @@ export const StudentJoinPage = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     const code = joinCode.trim().toUpperCase();
-    const name = displayName.trim();
+    const name = user?.fullName?.trim() || '';
 
     if (!user) return setFormError('Sign in or register with a student account to join this session.');
     if (user.role !== 'STUDENT') return setFormError('Sign in with a student account to participate.');
     if (code.length !== 6) return setFormError('Please enter the 6-character session PIN.');
-    if (!name) return setFormError('Please enter your name.');
+    if (!name) return setFormError('Add your name to your student profile before joining.');
 
     setFormError(null);
     try {
@@ -71,13 +70,55 @@ export const StudentJoinPage = () => {
     }
   };
 
+  const existingJoinedData = session?.id ? getParticipantSessionData(session.id) : null;
+
+  const handleQrScanned = async (parsed) => {
+    setShowQrScanner(false);
+    setFormError(null);
+
+    if (parsed.type === 'attendance' && parsed.slug) {
+      navigate(`/attendance/${parsed.slug}`);
+      return;
+    }
+
+    if (parsed.type === 'session' && parsed.joinCode) {
+      const code = parsed.joinCode.toUpperCase().slice(0, 6);
+      setJoinCode(code);
+
+      if (user?.role === 'STUDENT' && user.fullName?.trim()) {
+        try {
+          const info = await sessionService.getPublicSessionInfo(code);
+          const stored = info?.id ? getParticipantSessionData(info.id) : null;
+          if (stored?.participantToken) {
+            navigate(`/student/sessions/${info.id}`);
+            return;
+          }
+          const result = await joinSession(code, user.fullName.trim());
+          navigate(`/student/sessions/${result.sessionId}`);
+        } catch (error) {
+          setFormError(error.message || 'Scanned session code, please verify and join.');
+        }
+      }
+    }
+  };
+
   return (
     <div className="flex min-h-full w-full flex-1 flex-col bg-background-primary px-4 py-8 pb-24">
       <div className="mx-auto flex w-full max-w-lg flex-col gap-5">
         <section className="rounded-2xl border border-border-neutral bg-surface p-6 shadow-sm sm:p-8">
           <span className="text-xs font-bold uppercase tracking-wider text-primary-container">Student session</span>
-          <h1 className="mt-2 font-headline text-2xl font-bold text-text-primary">Join a classroom</h1>
-          <p className="mt-2 text-sm leading-relaxed text-text-secondary">Enter the session PIN shared by your teacher.</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <h1 className="font-headline text-2xl font-bold text-text-primary">Join a classroom</h1>
+            <button
+              type="button"
+              onClick={() => setShowQrScanner(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border-neutral bg-surface-container px-3.5 py-2 text-xs font-bold text-primary hover:bg-surface-container-high transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[18px]">qr_code_scanner</span>
+              <span>Scan QR with Camera</span>
+            </button>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-text-secondary">Enter the session PIN shared by your teacher or scan their projected QR code.</p>
 
           {user?.role === 'TEACHER' && (
             <div className="mt-5 rounded-xl border border-border-neutral bg-surface-container p-4 space-y-2">
@@ -118,22 +159,24 @@ export const StudentJoinPage = () => {
               {checkingCode && <span className="text-xs font-medium text-text-secondary">Checking session…</span>}
             </label>
 
-            <label className="flex flex-col gap-2 text-sm font-semibold text-text-primary">
-              Your name
-              <input
-                value={displayName}
-                onChange={(event) => setDisplayName(event.target.value)}
-                autoComplete="name"
-                placeholder="Name shown on the class roster"
-                className="w-full rounded-lg border border-border-neutral bg-surface px-4 py-3 text-text-primary"
-                required
-              />
-            </label>
-
             {session && (
-              <div className="rounded-xl border border-border-neutral bg-surface-container p-4" aria-live="polite">
+              <div className="rounded-xl border border-border-neutral bg-surface-container p-4 space-y-2" aria-live="polite">
                 <h2 className="font-semibold text-text-primary">{session.title}</h2>
-                {session.participantCount != null && <p className="mt-1 text-sm text-text-secondary">{session.participantCount} participants</p>}
+                {session.participantCount != null && <p className="text-sm text-text-secondary">{session.participantCount} participants</p>}
+                {existingJoinedData?.participantToken && (
+                  <div className="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-border-neutral/60">
+                    <span className="text-xs font-semibold text-success">
+                      Already joined as {existingJoinedData.displayName}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/student/sessions/${session.id}`)}
+                      className="text-xs font-bold text-primary hover:underline cursor-pointer"
+                    >
+                      Resume session →
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
@@ -143,6 +186,14 @@ export const StudentJoinPage = () => {
           </form>
         </section>
       </div>
+
+      <QrScannerModal
+        isOpen={showQrScanner}
+        onClose={() => setShowQrScanner(false)}
+        onScan={handleQrScanned}
+        title="Scan Session QR Code"
+        description="Point your device camera at the classroom QR code to fill the PIN and join automatically."
+      />
     </div>
   );
 };

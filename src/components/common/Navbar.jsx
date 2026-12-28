@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { wsService } from '../../services/websocketService';
 import { initialsFromName } from './PageShell';
 
 export const Navbar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
   const [isWsConnected, setIsWsConnected] = useState(false);
 
@@ -22,7 +23,6 @@ export const Navbar = () => {
   const isPickerRoute = location.pathname === '/teacher/picker';
   const isStudentJoinRoute = location.pathname.startsWith('/student/sessions') || location.pathname === '/join';
   const isProfileRoute = location.pathname === '/profile';
-  const isAuthRoute = location.pathname === '/login' || location.pathname === '/register';
 
   const getPageSubtitle = () => {
     if (location.pathname === '/') return 'Academic Platform';
@@ -53,27 +53,14 @@ export const Navbar = () => {
               <button
                 type="button"
                 aria-label="Go back"
-                onClick={() => window.history.back()}
+                onClick={() => navigate(location.key !== 'default' ? -1 : '/')}
                 className="w-9 h-9 flex items-center justify-center text-text-primary rounded-lg hover:bg-surface-container transition-colors shrink-0"
               >
                 <span className="material-symbols-outlined text-[20px]">arrow_back_ios_new</span>
               </button>
             )}
             <Link to="/" className="flex items-center gap-2.5 min-w-0 shrink-0">
-              <img
-                alt="ClassPulse Logo"
-                className="h-8 w-auto object-contain shrink-0"
-                src="https://lh3.googleusercontent.com/aida/ALJJyrC2YjCP-W2Z-yOEJuQRn4ys_NSVbiD03C5EWa4knYaQSM61vH9G7y3unQXVrDLNRomm9li6NbWin9HREA_wVZJPMitZbdGqU4SDyLq4pYPXNXcDC_Q_cptELPGEWn1dSsKqJrQeFXiEa1A594b0eWzKq61PFTOElntbZ0Ny74bHMsO3PBoB8lObyyHRm4tmTbS7kHU5kVlbDk1l3RP9YH6lL4ipgQkadiSrYhdhodzC"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                  const fallback = document.getElementById('navbar-brand-icon');
-                  if (fallback) fallback.style.display = 'flex';
-                }}
-              />
-              <div
-                id="navbar-brand-icon"
-                className="w-8 h-8 rounded-xl bg-primary-container text-on-primary hidden items-center justify-center shadow-xs shrink-0"
-              >
+              <div className="w-8 h-8 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shadow-xs shrink-0">
                 <span className="material-symbols-outlined text-[20px]">sensors</span>
               </div>
               <div className="flex flex-col min-w-0">
@@ -89,16 +76,18 @@ export const Navbar = () => {
 
           {/* Center: Desktop Navigation Links (Strictly Role-Based) */}
           <nav className="hidden md:flex items-center gap-1 text-sm font-semibold">
-            <Link
-              to="/"
-              className={`px-3.5 py-2 rounded-lg transition-colors ${
-                location.pathname === '/'
-                  ? 'text-primary-container font-bold bg-surface-container-low'
-                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
-              }`}
-            >
-              Home
-            </Link>
+            {isAuthenticated && (
+              <Link
+                to="/"
+                className={`px-3.5 py-2 rounded-lg transition-colors ${
+                  location.pathname === '/'
+                    ? 'text-primary-container font-bold bg-surface-container-low'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
+                }`}
+              >
+                Home
+              </Link>
+            )}
 
             {isTeacher && (
               <>
@@ -160,18 +149,6 @@ export const Navbar = () => {
               </>
             )}
 
-            {!isAuthenticated && (
-              <Link
-                to="/join"
-                className={`px-3.5 py-2 rounded-lg transition-colors ${
-                  isStudentJoinRoute
-                    ? 'text-primary-container font-bold bg-surface-container-low'
-                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-container-low'
-                }`}
-              >
-                Student Join
-              </Link>
-            )}
           </nav>
 
           {/* Right: Actions, Sync, Profile */}
@@ -206,20 +183,16 @@ export const Navbar = () => {
               <div className="flex items-center gap-2">
                 <Link
                   to="/login"
-                  state={{ role: 'TEACHER' }}
                   className="h-9 px-3 sm:px-4 rounded-lg bg-surface-container text-primary-container text-xs sm:text-sm font-semibold hover:bg-surface-container-high transition-colors flex items-center gap-1"
                 >
-                  <span className="material-symbols-outlined text-[16px]">school</span>
-                  <span>Teacher</span>
+                  <span>Sign In</span>
                 </Link>
-                {!isAuthRoute && (
-                  <Link
-                    to="/login"
-                    className="h-9 px-3 rounded-lg bg-primary-container hover:bg-secondary text-on-primary text-xs sm:text-sm font-bold shadow-xs transition-colors flex items-center gap-1"
-                  >
-                    <span>Sign In</span>
-                  </Link>
-                )}
+                <Link
+                  to="/register"
+                  className="h-9 px-3 sm:px-4 rounded-lg bg-primary-container hover:bg-secondary text-on-primary text-xs sm:text-sm font-bold shadow-xs transition-colors flex items-center gap-1"
+                >
+                  <span>Sign Up</span>
+                </Link>
               </div>
             )}
           </div>
@@ -228,15 +201,17 @@ export const Navbar = () => {
 
       {/* Mobile Bottom Navigation Dock (< 768px) */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 bg-background-primary/95 backdrop-blur-md border-t border-border-neutral h-16 flex items-center justify-around px-2 pb-safe md:hidden">
-        <Link
-          to="/"
-          className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            location.pathname === '/' ? 'text-primary-container font-bold' : 'text-text-secondary'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[22px]">dashboard</span>
-          <span className="text-[11px] font-medium mt-0.5">Home</span>
-        </Link>
+        {isAuthenticated && (
+          <Link
+            to="/"
+            className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
+              location.pathname === '/' ? 'text-primary-container font-bold' : 'text-text-secondary'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[22px]">dashboard</span>
+            <span className="text-[11px] font-medium mt-0.5">Home</span>
+          </Link>
+        )}
 
         {isTeacher && (
           <>
@@ -294,26 +269,27 @@ export const Navbar = () => {
         )}
 
         {!isAuthenticated && (
-          <Link
-            to="/join"
-            className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-              isStudentJoinRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[22px]">qr_code_scanner</span>
-            <span className="text-[11px] font-medium mt-0.5">Join</span>
-          </Link>
+          <>
+            <Link to="/login" className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${location.pathname === '/login' ? 'text-primary-container font-bold' : 'text-text-secondary'}`}>
+              <span className="material-symbols-outlined text-[22px]">login</span>
+              <span className="text-[11px] font-medium mt-0.5">Sign In</span>
+            </Link>
+            <Link to="/register" className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${location.pathname === '/register' ? 'text-primary-container font-bold' : 'text-text-secondary'}`}>
+              <span className="material-symbols-outlined text-[22px]">person_add</span>
+              <span className="text-[11px] font-medium mt-0.5">Sign Up</span>
+            </Link>
+          </>
         )}
 
-        <Link
-          to={isAuthenticated ? '/profile' : '/login'}
+        {isAuthenticated && <Link
+          to="/profile"
           className={`flex flex-col items-center justify-center flex-1 py-1 transition-colors ${
-            (isAuthenticated ? isProfileRoute : isAuthRoute) ? 'text-primary-container font-bold' : 'text-text-secondary'
+            isProfileRoute ? 'text-primary-container font-bold' : 'text-text-secondary'
           }`}
         >
           <span className="material-symbols-outlined text-[22px]">person</span>
-          <span className="text-[11px] font-medium mt-0.5">{isAuthenticated ? 'Profile' : 'Sign In'}</span>
-        </Link>
+          <span className="text-[11px] font-medium mt-0.5">Profile</span>
+        </Link>}
       </nav>
     </>
   );

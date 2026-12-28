@@ -30,6 +30,21 @@ export const participantService = {
   },
 
   /**
+   * Leave the current session and remove this participant from its roster.
+   * @param {string} participantToken
+   */
+  async leaveSession(participantToken) {
+    try {
+      await apiClient.delete('/participants/me', {
+        headers: { 'X-Participant-Token': participantToken },
+      });
+      return true;
+    } catch (error) {
+      throw normalizeError(error);
+    }
+  },
+
+  /**
    * Teacher: List all participants in a session.
    * @param {string} sessionId
    * @param {{ teacherToken?: string, teacherKey?: string }} auth

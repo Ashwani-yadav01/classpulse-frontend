@@ -28,7 +28,7 @@ export function App() {
           <StudentAuthProvider>
             <div className="app-container min-h-screen flex flex-col bg-background-primary w-full max-w-full overflow-x-hidden">
               <Navbar />
-              <main className="main-content flex-1 w-full max-w-full pt-16 md:pt-20 pb-20 md:pb-8 overflow-x-hidden">
+              <main className="main-content flex-1 w-full max-w-full pt-16 pb-20 md:pb-8 overflow-x-hidden">
                 <AppRoutes />
               </main>
               <Footer />
