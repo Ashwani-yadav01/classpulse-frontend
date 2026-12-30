@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { participantService } from '../../services/participantService';
 import { wsService } from '../../services/websocketService';
 import { Alert } from '../common/Alert';
+import { ConfirmModal } from '../common/ConfirmModal';
 
 export const ParticipantList = ({ sessionId, auth, onSendNudge, nudgeSent }) => {
   const [participants, setParticipants] = useState([]);
@@ -9,6 +10,7 @@ export const ParticipantList = ({ sessionId, auth, onSendNudge, nudgeSent }) => 
   const [error, setError] = useState(null);
   const [revokingId, setRevokingId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [confirmTarget, setConfirmTarget] = useState(null);
 
   const fetchParticipants = useCallback(async () => {
     if (!sessionId) return;
@@ -51,16 +53,15 @@ export const ParticipantList = ({ sessionId, auth, onSendNudge, nudgeSent }) => 
     };
   }, [sessionId, fetchParticipants]);
 
-  const handleRevoke = async (participantId, displayName) => {
-    if (!window.confirm(`Revoke access for student "${displayName}"? They will be removed from this session.`)) {
-      return;
-    }
-    setRevokingId(participantId);
+  const handleRevoke = async () => {
+    if (!confirmTarget) return;
+    setRevokingId(confirmTarget.id);
     try {
-      await participantService.revokeParticipant(sessionId, participantId, auth);
-      setParticipants((prev) => prev.filter((p) => p.id !== participantId));
+      await participantService.revokeParticipant(sessionId, confirmTarget.id, auth);
+      setParticipants((prev) => prev.filter((p) => p.id !== confirmTarget.id));
+      setConfirmTarget(null);
     } catch (err) {
-      alert(err.message || 'Failed to revoke participant');
+      setError(err.message || 'Failed to revoke participant');
     } finally {
       setRevokingId(null);
     }
@@ -163,7 +164,7 @@ export const ParticipantList = ({ sessionId, auth, onSendNudge, nudgeSent }) => 
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
-                    onClick={() => handleRevoke(p.id, p.displayName)}
+                    onClick={() => setConfirmTarget({ id: p.id, displayName: p.displayName })}
                     disabled={revokingId === p.id}
                     className="w-7 h-7 flex items-center justify-center rounded text-text-secondary hover:text-error hover:bg-surface transition-colors"
                     title="Revoke access"
@@ -181,6 +182,19 @@ export const ParticipantList = ({ sessionId, auth, onSendNudge, nudgeSent }) => 
       )}
 
 
+      <ConfirmModal
+        isOpen={Boolean(confirmTarget)}
+        onClose={() => setConfirmTarget(null)}
+        onConfirm={handleRevoke}
+        title="Revoke Student Access"
+        message={
+          confirmTarget
+            ? `Revoke access for student "${confirmTarget.displayName}"? They will be removed from this session.`
+            : ''
+        }
+        confirmLabel="Revoke"
+        loading={Boolean(revokingId)}
+      />
     </div>
   );
 };

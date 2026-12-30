@@ -6,6 +6,7 @@ import { sessionService } from '../services/sessionService';
 import { activityService } from '../services/activityService';
 import { wsService } from '../services/websocketService';
 import { Alert } from '../components/common/Alert';
+import { ConfirmModal } from '../components/common/ConfirmModal';
 import { QrModal } from '../components/common/QrModal';
 import { CreateActivitySidebar } from '../components/activities/CreateActivitySidebar';
 import { TeacherActivityView } from '../components/activities/teacher/TeacherActivityView';
@@ -27,6 +28,8 @@ export const TeacherSessionPage = () => {
   const [copiedCode, setCopiedCode] = useState(false);
   const [launchingNext, setLaunchingNext] = useState(false);
   const [nudgeSent, setNudgeSent] = useState(false);
+  const [confirmState, setConfirmState] = useState(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
   const effectiveTeacherToken = teacherToken || getTeacherToken(sessionId);
   const auth = useMemo(
@@ -98,43 +101,70 @@ export const TeacherSessionPage = () => {
     }
   };
 
-  const handleCloseSession = async () => {
-    if (!window.confirm('Are you sure you want to end this live session? Connected students will be notified.')) {
-      return;
-    }
-    try {
-      const closed = await sessionService.closeSession(sessionId, auth);
-      setSessionData(closed);
-    } catch (err) {
-      setError(err.message || 'Failed to close session.');
-    }
+  const handleCloseSession = () => {
+    setConfirmState({
+      title: 'End Live Session',
+      message: 'Are you sure you want to end this live session? Connected students will be notified.',
+      confirmLabel: 'End Session',
+      confirmVariant: 'danger',
+      onConfirm: async () => {
+        setConfirmLoading(true);
+        try {
+          const closed = await sessionService.closeSession(sessionId, auth);
+          setSessionData(closed);
+          setConfirmState(null);
+        } catch (err) {
+          setError(err.message || 'Failed to close session.');
+        } finally {
+          setConfirmLoading(false);
+        }
+      },
+    });
   };
 
-  const handleDeleteSession = async () => {
-    if (!window.confirm('Permanently delete this session and all its activities and responses?')) {
-      return;
-    }
-    setError(null);
-    try {
-      await deleteSession(sessionId);
-      navigate('/teacher/dashboard');
-    } catch (err) {
-      setError(err.message || 'Failed to delete session.');
-    }
+  const handleDeleteSession = () => {
+    setConfirmState({
+      title: 'Delete Session',
+      message: 'Permanently delete this session and all its activities and responses?',
+      confirmLabel: 'Delete Session',
+      confirmVariant: 'danger',
+      onConfirm: async () => {
+        setConfirmLoading(true);
+        setError(null);
+        try {
+          await deleteSession(sessionId);
+          setConfirmState(null);
+          navigate('/teacher/dashboard');
+        } catch (err) {
+          setError(err.message || 'Failed to delete session.');
+        } finally {
+          setConfirmLoading(false);
+        }
+      },
+    });
   };
 
-  const handleDeleteActivityCard = async (e, act) => {
+  const handleDeleteActivityCard = (e, act) => {
     e.stopPropagation();
-    if (!window.confirm(`Permanently delete "${act.title}"? All submitted responses will be removed.`)) {
-      return;
-    }
-    setError(null);
-    try {
-      await activityService.deleteActivity(sessionId, act.id, auth);
-      handleActivityDeleted(act.id);
-    } catch (err) {
-      setError(err.message || 'Failed to delete activity.');
-    }
+    setConfirmState({
+      title: 'Delete Activity',
+      message: `Permanently delete "${act.title}"? All submitted responses will be removed.`,
+      confirmLabel: 'Delete',
+      confirmVariant: 'danger',
+      onConfirm: async () => {
+        setConfirmLoading(true);
+        setError(null);
+        try {
+          await activityService.deleteActivity(sessionId, act.id, auth);
+          handleActivityDeleted(act.id);
+          setConfirmState(null);
+        } catch (err) {
+          setError(err.message || 'Failed to delete activity.');
+        } finally {
+          setConfirmLoading(false);
+        }
+      },
+    });
   };
 
   const handleLaunchNext = async () => {
@@ -348,7 +378,7 @@ export const TeacherSessionPage = () => {
                 </button>
               </div>
 
-              <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+              <div className="flex flex-wrap gap-3">
                 {activities.length === 0 ? (
                   <div className="w-full p-4 rounded-xl bg-surface-container text-center text-text-secondary text-xs border border-dashed border-border-neutral">
                     No activities yet. Click "New Activity" above to create a poll, MCQ, or word cloud.
@@ -365,9 +395,9 @@ export const TeacherSessionPage = () => {
                           key={act.id}
                           type="button"
                           onClick={() => setSelectedActivityId(act.id)}
-                          className="min-w-[220px] max-w-[260px] bg-primary text-on-primary rounded-xl p-3.5 shadow-sm flex flex-col justify-between text-left shrink-0 ring-2 ring-primary-container/40 transition-all hover:scale-[1.01]"
+                          className="flex-1 min-w-[220px] bg-primary text-on-primary rounded-xl p-3.5 shadow-sm flex flex-col justify-between text-left ring-2 ring-primary-container/40 transition-all hover:scale-[1.01]"
                         >
-                          <div>
+                          <div className="min-w-0">
                             <div className="flex items-center justify-between mb-1 text-xs">
                               <span className="flex items-center gap-1 font-bold text-white">
                                 <span className="material-symbols-outlined text-[13px] animate-pulse">
@@ -379,7 +409,7 @@ export const TeacherSessionPage = () => {
                                 #{index + 1} {act.type.replace('_', ' ')}
                               </span>
                             </div>
-                            <p className="text-xs font-bold text-white line-clamp-2 mt-1">
+                            <p className="text-xs font-bold text-white line-clamp-2 mt-1 break-words [overflow-wrap:anywhere]">
                               {act.title}
                             </p>
                           </div>
@@ -409,11 +439,11 @@ export const TeacherSessionPage = () => {
                           key={act.id}
                           type="button"
                           onClick={() => setSelectedActivityId(act.id)}
-                          className={`min-w-[220px] max-w-[260px] bg-surface rounded-xl p-3.5 shadow-xs flex flex-col justify-between text-left shrink-0 border border-border-neutral transition-all hover:bg-surface-container-low ${
+                          className={`flex-1 min-w-[220px] bg-surface rounded-xl p-3.5 shadow-xs flex flex-col justify-between text-left border border-border-neutral transition-all hover:bg-surface-container-low ${
                             isSelected ? 'ring-2 ring-primary' : ''
                           }`}
                         >
-                          <div>
+                          <div className="min-w-0">
                             <div className="flex items-center justify-between mb-1 text-xs">
                               <span className="flex items-center gap-1 text-success font-bold">
                                 <span className="material-symbols-outlined text-[13px]">task_alt</span> Done
@@ -422,7 +452,7 @@ export const TeacherSessionPage = () => {
                                 #{index + 1} {act.type.replace('_', ' ')}
                               </span>
                             </div>
-                            <p className="text-xs font-semibold text-text-primary line-clamp-2 mt-1">
+                            <p className="text-xs font-semibold text-text-primary line-clamp-2 mt-1 break-words [overflow-wrap:anywhere]">
                               {act.title}
                             </p>
                           </div>
@@ -452,11 +482,11 @@ export const TeacherSessionPage = () => {
                         key={act.id}
                         type="button"
                         onClick={() => setSelectedActivityId(act.id)}
-                        className={`min-w-[220px] max-w-[260px] bg-surface-container-low rounded-xl p-3.5 shadow-xs flex flex-col justify-between text-left shrink-0 border border-border-neutral transition-all hover:bg-surface ${
+                        className={`flex-1 min-w-[220px] bg-surface-container-low rounded-xl p-3.5 shadow-xs flex flex-col justify-between text-left border border-border-neutral transition-all hover:bg-surface ${
                           isSelected ? 'ring-2 ring-primary' : ''
                         }`}
                       >
-                        <div>
+                        <div className="min-w-0">
                           <div className="flex items-center justify-between mb-1 text-xs">
                             <span className="text-text-secondary font-bold">
                               Queued #{index + 1}
@@ -465,7 +495,7 @@ export const TeacherSessionPage = () => {
                               {act.type.replace('_', ' ')}
                             </span>
                           </div>
-                          <p className="text-xs font-semibold text-text-primary line-clamp-2 mt-1">
+                          <p className="text-xs font-semibold text-text-primary line-clamp-2 mt-1 break-words [overflow-wrap:anywhere]">
                             {act.title}
                           </p>
                         </div>
@@ -542,13 +572,24 @@ export const TeacherSessionPage = () => {
                       Student Instant Join
                     </span>
                   </div>
-                  <button
-                    onClick={() => setShowQrDrawer(false)}
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-text-secondary hover:bg-surface-container"
-                    type="button"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">close</span>
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => setShowQrModal(true)}
+                      className="h-8 px-2.5 flex items-center gap-1 rounded-lg text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors cursor-pointer"
+                      title="Open QR full screen"
+                      type="button"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">fullscreen</span>
+                      <span>Full Screen</span>
+                    </button>
+                    <button
+                      onClick={() => setShowQrDrawer(false)}
+                      className="w-8 h-8 flex items-center justify-center rounded-lg text-text-secondary hover:bg-surface-container"
+                      type="button"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex flex-col items-center bg-surface-container-low rounded-xl p-5 text-center border border-border-neutral">
@@ -630,10 +671,22 @@ export const TeacherSessionPage = () => {
         <QrModal
           isOpen={showQrModal}
           onClose={() => setShowQrModal(false)}
+          sessionId={sessionId}
           joinCode={sessionData?.joinCode}
           sessionTitle={sessionData?.title}
         />
       )}
+
+      <ConfirmModal
+        isOpen={Boolean(confirmState)}
+        onClose={() => setConfirmState(null)}
+        onConfirm={confirmState?.onConfirm}
+        title={confirmState?.title}
+        message={confirmState?.message}
+        confirmLabel={confirmState?.confirmLabel}
+        confirmVariant={confirmState?.confirmVariant}
+        loading={confirmLoading}
+      />
     </div>
   );
 };

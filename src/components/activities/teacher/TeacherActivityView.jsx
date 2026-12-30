@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Alert } from '../../common/Alert';
 import { Modal } from '../../common/Modal';
+import { ConfirmModal } from '../../common/ConfirmModal';
 import { activityService } from '../../../services/activityService';
 import { responseService } from '../../../services/responseService';
 import { wsService } from '../../../services/websocketService';
@@ -19,6 +20,8 @@ export const TeacherActivityView = ({
   hasDraftActivities = false,
   launchingNext = false,
 }) => {
+  const containerRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [results, setResults] = useState(null);
   const [loadingResults, setLoadingResults] = useState(false);
   const [pickingStudent, setPickingStudent] = useState(false);
@@ -27,6 +30,8 @@ export const TeacherActivityView = ({
   const [selectedResponseDetail, setSelectedResponseDetail] = useState(null);
   const [drilldownTitle, setDrilldownTitle] = useState('');
   const [drilldownList, setDrilldownList] = useState([]);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deletingActivity, setDeletingActivity] = useState(false);
 
   // Fetch results from backend
   const fetchResults = useCallback(async () => {
@@ -76,6 +81,27 @@ export const TeacherActivityView = ({
     };
   }, [sessionId, activity?.id, fetchResults]);
 
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(document.fullscreenElement === containerRef.current);
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  const handleToggleFullscreen = async () => {
+    if (!containerRef.current) return;
+    try {
+      if (document.fullscreenElement === containerRef.current) {
+        await document.exitFullscreen();
+      } else {
+        await containerRef.current.requestFullscreen();
+      }
+    } catch {
+      setIsFullscreen((prev) => !prev);
+    }
+  };
+
   // Handle Activate
   const handleActivate = async () => {
     setActionError(null);
@@ -100,17 +126,18 @@ export const TeacherActivityView = ({
 
   // Handle Delete Activity
   const handleDelete = async () => {
-    if (!window.confirm(`Permanently delete "${activity.title}"? All submitted responses will be removed.`)) {
-      return;
-    }
+    setDeletingActivity(true);
     setActionError(null);
     try {
       await activityService.deleteActivity(sessionId, activity.id, auth);
+      setConfirmDeleteOpen(false);
       if (onActivityDeleted) {
         onActivityDeleted(activity.id);
       }
     } catch (err) {
       setActionError(err.message || 'Failed to delete activity.');
+    } finally {
+      setDeletingActivity(false);
     }
   };
 
@@ -186,11 +213,18 @@ export const TeacherActivityView = ({
   const totalResponses = results?.totalResponses ?? 0;
 
   return (
-    <div className="w-full bg-surface rounded-xl p-4 sm:p-6 shadow-sm border border-border-neutral space-y-4 animate-fade-in">
+    <div
+      ref={containerRef}
+      className={`w-full bg-surface shadow-sm border border-border-neutral space-y-4 animate-fade-in ${
+        isFullscreen
+          ? 'fixed inset-0 z-50 overflow-y-auto p-6 sm:p-10 rounded-none'
+          : 'rounded-xl p-4 sm:p-6'
+      }`}
+    >
       {actionError && <Alert type="error" message={actionError} onClose={() => setActionError(null)} />}
 
       {/* Header of Deck (Stitch zip_2 lines 117-130) */}
-      <div className="flex items-center justify-between pb-3 border-b border-border-neutral/60">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-border-neutral/60">
         <div className="flex items-center gap-2">
           <span className="px-2.5 py-0.5 rounded-full bg-warning/15 text-warning font-label-sm text-label-sm font-bold uppercase tracking-wider">
             {isActive
@@ -204,36 +238,53 @@ export const TeacherActivityView = ({
           </span>
         </div>
 
-        {/* Lock Status Indicator Button */}
-        {isActive ? (
+        <div className="flex items-center gap-2">
           <button
-            onClick={handleClose}
-            className="flex items-center gap-1 text-text-secondary hover:text-text-primary px-2.5 py-1 rounded-lg bg-background-secondary transition-colors"
-            title="Lock activity"
+            onClick={handleToggleFullscreen}
+            className="flex items-center gap-1 text-text-secondary hover:text-text-primary px-2.5 py-1 rounded-lg bg-background-secondary transition-colors cursor-pointer"
+            title={isFullscreen ? 'Exit full screen' : 'Full screen'}
+            aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
             type="button"
           >
-            <span className="material-symbols-outlined text-[16px]">lock_open</span>
-            <span className="font-label-sm text-label-sm font-semibold">Accepting</span>
+            <span className="material-symbols-outlined text-[16px]">
+              {isFullscreen ? 'fullscreen_exit' : 'fullscreen'}
+            </span>
+            <span className="hidden sm:inline font-label-sm text-label-sm font-semibold">
+              {isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+            </span>
           </button>
-        ) : isDraft ? (
-          <button
-            onClick={handleActivate}
-            className="flex items-center gap-1 text-on-primary bg-primary hover:bg-primary-container px-3 py-1 rounded-lg transition-colors font-label-sm text-label-sm font-bold shadow-xs"
-            type="button"
-          >
-            <span className="material-symbols-outlined text-[16px]">play_arrow</span>
-            <span>Launch Activity</span>
-          </button>
-        ) : (
-          <span className="flex items-center gap-1 text-text-secondary px-2.5 py-1 rounded-lg bg-surface-container font-label-sm text-label-sm font-semibold">
-            <span className="material-symbols-outlined text-[16px]">lock</span>
-            <span>Locked</span>
-          </span>
-        )}
+
+          {/* Lock Status Indicator Button */}
+          {isActive ? (
+            <button
+              onClick={handleClose}
+              className="flex items-center gap-1 text-text-secondary hover:text-text-primary px-2.5 py-1 rounded-lg bg-background-secondary transition-colors"
+              title="Lock activity"
+              type="button"
+            >
+              <span className="material-symbols-outlined text-[16px]">lock_open</span>
+              <span className="font-label-sm text-label-sm font-semibold">Accepting</span>
+            </button>
+          ) : isDraft ? (
+            <button
+              onClick={handleActivate}
+              className="flex items-center gap-1 text-on-primary bg-primary hover:bg-primary-container px-3 py-1 rounded-lg transition-colors font-label-sm text-label-sm font-bold shadow-xs"
+              type="button"
+            >
+              <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+              <span>Launch Activity</span>
+            </button>
+          ) : (
+            <span className="flex items-center gap-1 text-text-secondary px-2.5 py-1 rounded-lg bg-surface-container font-label-sm text-label-sm font-semibold">
+              <span className="material-symbols-outlined text-[16px]">lock</span>
+              <span>Locked</span>
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Active Question Title */}
-      <h3 className="font-headline-sm text-headline-sm font-bold text-text-primary mt-1 mb-4 leading-snug">
+      <h3 className="font-headline-sm text-headline-sm font-bold text-text-primary mt-1 mb-4 leading-snug break-words [overflow-wrap:anywhere]">
         {activity.title}
       </h3>
 
@@ -599,7 +650,7 @@ export const TeacherActivityView = ({
         )}
 
         <button
-          onClick={handleDelete}
+          onClick={() => setConfirmDeleteOpen(true)}
           className="w-full flex items-center justify-center gap-1 py-2 px-3 rounded-lg bg-surface text-error hover:bg-error-container/20 font-label-sm text-label-sm font-semibold border border-border-neutral transition-colors col-span-1 sm:col-span-2 mt-1"
           type="button"
         >
@@ -632,6 +683,16 @@ export const TeacherActivityView = ({
           </div>
         </Modal>
       )}
+
+      <ConfirmModal
+        isOpen={confirmDeleteOpen}
+        onClose={() => setConfirmDeleteOpen(false)}
+        onConfirm={handleDelete}
+        title="Delete Activity"
+        message={`Permanently delete "${activity.title}"? All submitted responses will be removed.`}
+        confirmLabel="Delete"
+        loading={deletingActivity}
+      />
     </div>
   );
 };
