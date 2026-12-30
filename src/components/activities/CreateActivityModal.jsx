@@ -289,7 +289,7 @@ export const CreateActivityModal = ({ isOpen, onClose, sessionId, onCreated, aut
             <label className="flex items-center gap-2 font-body-sm text-body-sm text-text-primary cursor-pointer">
               <input
                 type="checkbox"
-                className="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-[#D97745]"
+                className="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-[#E85D43]"
                 checked={resultsVisible}
                 onChange={(e) => setResultsVisible(e.target.checked)}
               />
@@ -300,7 +300,7 @@ export const CreateActivityModal = ({ isOpen, onClose, sessionId, onCreated, aut
               <label className="flex items-center gap-2 font-body-sm text-body-sm text-text-primary cursor-pointer">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-[#D97745]"
+                  className="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-[#E85D43]"
                   checked={allowRevision}
                   onChange={(e) => setAllowRevision(e.target.checked)}
                 />
@@ -312,7 +312,7 @@ export const CreateActivityModal = ({ isOpen, onClose, sessionId, onCreated, aut
               <label className="flex items-center gap-2 font-body-sm text-body-sm text-text-primary cursor-pointer">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-[#D97745]"
+                  className="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-[#E85D43]"
                   checked={showCorrectAnswer}
                   onChange={(e) => setShowCorrectAnswer(e.target.checked)}
                 />
@@ -324,7 +324,7 @@ export const CreateActivityModal = ({ isOpen, onClose, sessionId, onCreated, aut
               <label className="flex items-center gap-2 font-body-sm text-body-sm text-text-primary cursor-pointer">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-[#D97745]"
+                  className="w-4 h-4 rounded text-primary focus:ring-primary/20 accent-[#E85D43]"
                   checked={excludePreviouslyPicked}
                   onChange={(e) => setExcludePreviouslyPicked(e.target.checked)}
                 />

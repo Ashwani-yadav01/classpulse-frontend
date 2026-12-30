@@ -1,9 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useStudentAuth } from '../context/StudentAuthContext';
 import { Alert } from '../components/common/Alert';
 import { QrScannerModal } from '../components/common/QrScannerModal';
+import { FloatingShapesCanvas } from '../components/three/FloatingShapesCanvas';
+import {
+  CursorGlow,
+  EASE_SMOOTH,
+  MagneticButton,
+} from '../components/motion/MotionPrimitives';
 import { sessionService } from '../services/sessionService';
 import { getParticipantSessionData } from '../services/authStorage';
 
@@ -30,7 +37,8 @@ export const StudentJoinPage = () => {
     let active = true;
     setCheckingCode(true);
     setFormError(null);
-    sessionService.getPublicSessionInfo(code)
+    sessionService
+      .getPublicSessionInfo(code)
       .then((info) => {
         if (!active) return;
         setSession(info);
@@ -48,7 +56,9 @@ export const StudentJoinPage = () => {
         if (active) setCheckingCode(false);
       });
 
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [joinCode]);
 
   const handleSubmit = async (event) => {
@@ -103,69 +113,164 @@ export const StudentJoinPage = () => {
   };
 
   return (
-    <div className="flex min-h-full w-full flex-1 flex-col bg-background-primary px-4 py-8 pb-24">
-      <div className="mx-auto flex w-full max-w-lg flex-col gap-5">
-        <section className="rounded-2xl border border-border-neutral bg-surface p-6 shadow-sm sm:p-8">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary-container">Student session</span>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="font-headline text-2xl font-bold text-text-primary">Join a classroom</h1>
-            <button
+    <div className="relative flex min-h-[calc(100vh-140px)] w-full flex-1 flex-col items-center justify-center bg-warm-mesh px-4 py-6 pb-8 overflow-hidden">
+      <FloatingShapesCanvas theme="light" shapeCount={7} className="absolute inset-0 z-0 opacity-95" />
+      <CursorGlow color="rgba(46, 196, 182, 0.13)" secondaryColor="rgba(232, 93, 67, 0.1)" size={480} className="z-[1]" />
+
+      <motion.div
+        initial={{ opacity: 0, y: 26, scale: 0.96, filter: 'blur(6px)' }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+        transition={{ duration: 0.5, ease: EASE_SMOOTH }}
+        className="relative z-10 mx-auto flex w-full max-w-lg flex-col gap-5"
+      >
+        <section className="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+          <div className="shimmer-top-bar absolute top-0 left-0 right-0 h-1" />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed text-[#9E311D] text-[11px] font-bold uppercase tracking-wider">
+              <span className="material-symbols-outlined text-[14px]">pin</span>
+              Student Session
+            </span>
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={() => setShowQrScanner(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border-neutral bg-surface-container px-3.5 py-2 text-xs font-bold text-primary hover:bg-surface-container-high transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-primary-fixed-dim bg-primary-fixed px-3.5 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-white transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]">qr_code_scanner</span>
-              <span>Scan QR with Camera</span>
-            </button>
+              <span>Scan QR</span>
+            </motion.button>
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-text-secondary">Enter the session PIN shared by your teacher or scan their projected QR code.</p>
+
+          <h1 className="mt-4 font-headline text-2xl sm:text-3xl font-extrabold text-text-primary">
+            Join a Live Classroom
+          </h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+            Enter the 6-character PIN shared by your teacher or scan their projected QR code.
+          </p>
 
           {user?.role === 'TEACHER' && (
-            <div className="mt-5 rounded-xl border border-border-neutral bg-surface-container p-4 space-y-2">
+            <div className="mt-5 rounded-2xl border border-primary-fixed-dim bg-primary-fixed/40 p-4 space-y-2">
               <p className="text-sm text-text-primary font-semibold">You are signed in as a Teacher.</p>
               <p className="text-xs text-text-secondary">
                 Student Join is only for student accounts. Manage live classroom sessions from your Teacher Portal.
               </p>
               <Link to="/teacher/dashboard" className="inline-flex text-xs font-bold text-primary hover:underline">
-                Go to Teacher Dashboard
+                Go to Teacher Dashboard →
               </Link>
             </div>
           )}
 
           {!user && (
-            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl bg-surface-container p-4">
-              <p className="flex-1 text-sm text-text-secondary">Sign in or register with a student account to join.</p>
-              <Link to="/login" state={{ role: 'STUDENT', from: `/join${joinCode ? `?code=${joinCode}` : ''}` }} className="font-semibold text-primary hover:text-secondary">Sign in</Link>
-              <Link to="/register" state={{ role: 'STUDENT', from: `/join${joinCode ? `?code=${joinCode}` : ''}` }} className="font-semibold text-primary hover:text-secondary">Register</Link>
+            <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-surface-container-low border border-border-neutral p-4">
+              <p className="flex-1 text-sm text-text-secondary">Sign in or register as a student to join.</p>
+              <Link
+                to="/login"
+                state={{ role: 'STUDENT', from: `/join${joinCode ? `?code=${joinCode}` : ''}` }}
+                className="text-sm font-bold text-primary hover:text-primary-container transition-colors"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/register"
+                state={{ role: 'STUDENT', from: `/join${joinCode ? `?code=${joinCode}` : ''}` }}
+                className="text-sm font-bold text-primary-container hover:text-secondary transition-colors"
+              >
+                Register
+              </Link>
             </div>
           )}
 
-          {formError && <div className="mt-4"><Alert type="error" message={formError} onClose={() => setFormError(null)} /></div>}
-          {authError && <div className="mt-4"><Alert type="error" message={authError} /></div>}
+          {formError && (
+            <div className="mt-4">
+              <Alert type="error" message={formError} onClose={() => setFormError(null)} />
+            </div>
+          )}
+          {authError && (
+            <div className="mt-4">
+              <Alert type="error" message={authError} />
+            </div>
+          )}
 
-          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-            <label className="flex flex-col gap-2 text-sm font-semibold text-text-primary">
-              Session PIN
-              <input
-                ref={pinInputRef}
-                value={joinCode}
-                onChange={(event) => setJoinCode(event.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6))}
-                maxLength={6}
-                autoComplete="one-time-code"
-                placeholder="Enter 6-character PIN"
-                className="w-full rounded-lg border border-border-neutral bg-surface px-4 py-3 font-mono text-lg tracking-widest text-text-primary placeholder:font-sans placeholder:text-sm placeholder:tracking-normal"
-                aria-label="Session PIN"
-              />
-              {checkingCode && <span className="text-xs font-medium text-text-secondary">Checking session…</span>}
-            </label>
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
+            <div className="space-y-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary">
+                Session PIN
+              </label>
+
+              {/* Visual 6-Slot PIN Display with accessible real input overlay */}
+              <div
+                className="relative cursor-text"
+                onClick={() => pinInputRef.current?.focus()}
+              >
+                <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
+                  {Array.from({ length: 6 }).map((_, idx) => {
+                    const char = joinCode[idx] || '';
+                    const isActive = joinCode.length === idx;
+                    return (
+                      <motion.div
+                        key={idx}
+                        animate={char ? { scale: [1, 1.07, 1] } : { scale: 1 }}
+                        transition={{ duration: 0.18 }}
+                        className={`h-14 sm:h-16 rounded-2xl border-2 flex items-center justify-center font-mono text-2xl font-extrabold transition-all ${
+                          char
+                            ? 'border-primary bg-primary-fixed/50 text-primary shadow-xs'
+                            : isActive
+                            ? 'border-primary-container bg-surface shadow-[0_0_0_4px_rgba(232,93,67,0.12)]'
+                            : 'border-border-neutral bg-surface-container-low text-text-secondary/30'
+                        }`}
+                      >
+                        {char || '•'}
+                      </motion.div>
+                    );
+                  })}
+                </div>
+                <input
+                  ref={pinInputRef}
+                  value={joinCode}
+                  onChange={(event) =>
+                    setJoinCode(
+                      event.target.value
+                        .replace(/[^A-Za-z0-9]/g, '')
+                        .toUpperCase()
+                        .slice(0, 6)
+                    )
+                  }
+                  maxLength={6}
+                  autoComplete="one-time-code"
+                  aria-label="Session PIN"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-text"
+                />
+              </div>
+              {checkingCode && (
+                <span className="text-xs font-medium text-primary flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[15px] spin">progress_activity</span>
+                  Checking session…
+                </span>
+              )}
+            </div>
 
             {session && (
-              <div className="rounded-xl border border-border-neutral bg-surface-container p-4 space-y-2" aria-live="polite">
-                <h2 className="font-semibold text-text-primary">{session.title}</h2>
-                {session.participantCount != null && <p className="text-sm text-text-secondary">{session.participantCount} participants</p>}
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="rounded-2xl border border-success/30 bg-[#ECFBF4] p-4 space-y-2"
+                aria-live="polite"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-bold text-[#0A6345]">{session.title}</h2>
+                  <span className="px-2 py-0.5 rounded-full bg-success/15 text-[#0A6345] text-[11px] font-bold">
+                    Found
+                  </span>
+                </div>
+                {session.participantCount != null && (
+                  <p className="text-xs text-[#0A6345]/80 font-medium">
+                    {session.participantCount} participants currently joined
+                  </p>
+                )}
                 {existingJoinedData?.participantToken && (
-                  <div className="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-border-neutral/60">
-                    <span className="text-xs font-semibold text-success">
+                  <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-success/20">
+                    <span className="text-xs font-semibold text-[#0A6345]">
                       Already joined as {existingJoinedData.displayName}
                     </span>
                     <button
@@ -177,15 +282,22 @@ export const StudentJoinPage = () => {
                     </button>
                   </div>
                 )}
-              </div>
+              </motion.div>
             )}
 
-            <button type="submit" disabled={loading || checkingCode} className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-3 font-bold text-on-primary transition-colors hover:bg-secondary disabled:opacity-60">
-              {loading ? 'Joining…' : 'Join session'}
-            </button>
+            <MagneticButton className="w-full" strength={0.14}>
+              <button
+                type="submit"
+                disabled={loading || checkingCode}
+                className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F06C52] to-[#E85D43] hover:from-[#E85D43] hover:to-[#D4472F] px-4 py-3.5 text-sm font-bold text-white shadow-glow-coral transition-all disabled:opacity-60 cursor-pointer"
+              >
+                <span>{loading ? 'Joining…' : 'Join Session'}</span>
+                <span className="material-symbols-outlined text-[19px]">arrow_forward</span>
+              </button>
+            </MagneticButton>
           </form>
         </section>
-      </div>
+      </motion.div>
 
       <QrScannerModal
         isOpen={showQrScanner}

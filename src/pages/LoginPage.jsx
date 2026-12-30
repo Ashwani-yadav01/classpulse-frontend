@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { Alert } from '../components/common/Alert';
+import { FloatingShapesCanvas } from '../components/three/FloatingShapesCanvas';
+import {
+  CursorGlow,
+  EASE_SMOOTH,
+  MagneticButton,
+} from '../components/motion/MotionPrimitives';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
@@ -10,9 +17,10 @@ export const LoginPage = () => {
   const { login, loading } = useAuth();
 
   const redirectParam = searchParams.get('redirect') || '';
-  const inferredRole = redirectParam.startsWith('/attendance/') || redirectParam.startsWith('/student') || redirectParam.startsWith('/join')
-    ? 'STUDENT'
-    : (location.state?.role || 'TEACHER');
+  const inferredRole =
+    redirectParam.startsWith('/attendance/') || redirectParam.startsWith('/student') || redirectParam.startsWith('/join')
+      ? 'STUDENT'
+      : location.state?.role || 'TEACHER';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -37,81 +45,132 @@ export const LoginPage = () => {
     }
   };
 
+  const isTeacher = rolePreference === 'TEACHER';
+
   return (
-    <div className="flex flex-col relative w-full px-space-md bg-background-primary flex-1 pb-16 pt-8 items-center justify-center">
-      <div className="w-full max-w-md bg-surface rounded-xl p-space-lg border border-border-neutral shadow-sm animate-fade-in space-y-5">
+    <div className="relative flex flex-col flex-1 w-full px-4 py-6 pb-8 items-center justify-center bg-warm-mesh overflow-hidden min-h-[calc(100vh-140px)]">
+      <FloatingShapesCanvas theme="light" shapeCount={8} className="absolute inset-0 z-0 opacity-95" />
+      <CursorGlow color="rgba(232, 93, 67, 0.12)" secondaryColor="rgba(15, 76, 92, 0.1)" size={480} className="z-[1]" />
+
+      <motion.div
+        initial={{ opacity: 0, y: 28, scale: 0.96, filter: 'blur(6px)' }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+        transition={{ duration: 0.52, ease: EASE_SMOOTH }}
+        className="relative z-10 w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 space-y-5 overflow-hidden"
+      >
+        <div className="shimmer-top-bar absolute top-0 left-0 right-0 h-1" />
+
         {/* Header Badge & Brand */}
-        <div className="text-center space-y-1">
-          <div className="w-12 h-12 rounded-xl bg-primary-container text-on-primary flex items-center justify-center mx-auto mb-3 shadow-xs">
-            <span className="material-symbols-outlined text-[24px]">sensors</span>
-          </div>
-          <span className="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">
+        <div className="text-center space-y-1.5 pt-1">
+          <motion.div
+            whileHover={{ scale: 1.1, rotate: -6 }}
+            animate={{ y: [0, -4, 0] }}
+            transition={{ y: { duration: 4.2, repeat: Infinity, ease: 'easeInOut' } }}
+            className="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#F06C52] via-[#E85D43] to-[#F2A541] text-white flex items-center justify-center mx-auto mb-3 shadow-glow-coral"
+          >
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={rolePreference}
+                initial={{ opacity: 0, scale: 0.5, rotate: -30 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                exit={{ opacity: 0, scale: 0.5, rotate: 30 }}
+                transition={{ duration: 0.22 }}
+                className="material-symbols-outlined text-[26px]"
+              >
+                {isTeacher ? 'school' : 'person'}
+              </motion.span>
+            </AnimatePresence>
+          </motion.div>
+          <span className="text-[11px] uppercase tracking-wider text-primary font-bold">
             ClassPulse Authentication
           </span>
-          <h1 className="font-headline-sm text-headline-sm font-bold text-text-primary tracking-tight">
-            Sign In to ClassPulse
+          <h1 className="font-headline text-2xl font-extrabold text-text-primary tracking-tight">
+            Welcome Back
           </h1>
-          <p className="font-body-sm text-body-sm text-text-secondary leading-relaxed">
-            Access your interactive sessions, active polls, and classroom decks.
-          </p>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={rolePreference}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22 }}
+              className="text-sm text-text-secondary leading-relaxed"
+            >
+              {isTeacher
+                ? 'Launch live polls, manage attendance, and energize your classroom.'
+                : 'Join live lectures, answer quizzes, and track your attendance.'}
+            </motion.p>
+          </AnimatePresence>
         </div>
 
-        {/* Role Toggle Switcher */}
-        <div className="flex bg-background-secondary rounded-xl p-1 border border-border-neutral">
-          <button
-            type="button"
-            onClick={() => setRolePreference('TEACHER')}
-            className={`flex-1 py-2 px-3 rounded-lg font-label-md text-label-md font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              rolePreference === 'TEACHER'
-                ? 'bg-surface text-primary shadow-xs'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[18px]">school</span>
-            <span>Teacher Portal</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setRolePreference('STUDENT')}
-            className={`flex-1 py-2 px-3 rounded-lg font-label-md text-label-md font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              rolePreference === 'STUDENT'
-                ? 'bg-surface text-primary shadow-xs'
-                : 'text-text-secondary hover:text-text-primary'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[18px]">person</span>
-            <span>Student Account</span>
-          </button>
+        {/* Animated Role Toggle Switcher */}
+        <div className="flex bg-surface-container rounded-2xl p-1 border border-border-neutral relative">
+          {[
+            { key: 'TEACHER', label: 'Teacher Portal', icon: 'school' },
+            { key: 'STUDENT', label: 'Student Account', icon: 'person' },
+          ].map((tab) => {
+            const active = rolePreference === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setRolePreference(tab.key)}
+                className={`relative flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                  active ? 'text-white' : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="login-role-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#0F4C5C] to-[#1A7488] shadow-xs"
+                  />
+                )}
+                <span className="material-symbols-outlined text-[18px] relative z-10">{tab.icon}</span>
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex flex-col gap-space-xs">
-            <label className="font-label-sm text-label-sm font-semibold text-text-secondary flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[16px]">mail</span>
+          <motion.div
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.4, delay: 0.14, ease: EASE_SMOOTH }}
+            className="flex flex-col gap-1.5"
+          >
+            <label className="text-xs font-bold text-text-secondary flex items-center gap-1.5 uppercase tracking-wider">
+              <span className="material-symbols-outlined text-[16px] text-primary">mail</span>
               <span>Email Address</span>
             </label>
             <input
               type="email"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-border-neutral bg-surface-container font-body-md text-body-md text-text-primary placeholder:text-text-secondary/60 focus:bg-surface focus:outline-none focus:border-primary-container transition-colors"
+              className="w-full px-4 py-3 rounded-xl border border-border-neutral bg-surface-container-low text-sm text-text-primary placeholder:text-text-secondary/55 focus:bg-surface focus:outline-none focus:border-primary transition-all"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={rolePreference === 'TEACHER' ? 'professor@university.edu' : 'student@university.edu'}
+              placeholder={isTeacher ? 'professor@university.edu' : 'student@university.edu'}
               required
               autoFocus
             />
-          </div>
+          </motion.div>
 
-          <div className="flex flex-col gap-space-xs">
-            <label className="font-label-sm text-label-sm font-semibold text-text-secondary flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[16px]">lock</span>
+          <motion.div
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.4, delay: 0.22, ease: EASE_SMOOTH }}
+            className="flex flex-col gap-1.5"
+          >
+            <label className="text-xs font-bold text-text-secondary flex items-center gap-1.5 uppercase tracking-wider">
+              <span className="material-symbols-outlined text-[16px] text-primary">lock</span>
               <span>Password</span>
             </label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
-                className="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-border-neutral bg-surface-container font-body-md text-body-md text-text-primary placeholder:text-text-secondary/60 focus:bg-surface focus:outline-none focus:border-primary-container transition-colors"
+                className="w-full pl-4 pr-11 py-3 rounded-xl border border-border-neutral bg-surface-container-low text-sm text-text-primary placeholder:text-text-secondary/55 focus:bg-surface focus:outline-none focus:border-primary transition-all"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -120,37 +179,39 @@ export const LoginPage = () => {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary p-1 transition-colors"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                <span className="material-symbols-outlined text-[18px]">
+                <span className="material-symbols-outlined text-[19px]">
                   {showPassword ? 'visibility_off' : 'visibility'}
                 </span>
               </button>
             </div>
-          </div>
+          </motion.div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-primary-container text-on-primary rounded-lg font-label-md text-label-md font-bold shadow-sm hover:bg-secondary transition-all flex items-center justify-center gap-space-sm active:scale-[0.99] disabled:opacity-50 cursor-pointer mt-2"
-          >
-            <span>{loading ? 'Signing In...' : `Sign In as ${rolePreference === 'TEACHER' ? 'Teacher' : 'Student'}`}</span>
-            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-          </button>
+          <MagneticButton className="w-full mt-2" strength={0.14}>
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-shimmer w-full py-3.5 bg-gradient-to-r from-[#F06C52] to-[#E85D43] hover:from-[#E85D43] hover:to-[#D4472F] text-white rounded-xl text-sm font-bold shadow-glow-coral transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            >
+              <span>{loading ? 'Signing In...' : `Sign In as ${isTeacher ? 'Teacher' : 'Student'}`}</span>
+              <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </button>
+          </MagneticButton>
         </form>
 
-        <div className="text-center pt-4 border-t border-border-neutral/60 font-body-sm text-body-sm text-text-secondary">
-          Don't have an account yet?{' '}
+        <div className="text-center pt-4 border-t border-border-neutral/70 text-sm text-text-secondary">
+          Don&apos;t have an account yet?{' '}
           <Link
             to={redirectParam ? `/register?redirect=${encodeURIComponent(redirectParam)}` : '/register'}
             state={{ role: rolePreference, from: location.state?.from }}
-            className="text-primary hover:text-secondary font-bold ml-1 transition-colors hover:underline"
+            className="text-primary hover:text-primary-container font-bold ml-1 transition-colors hover:underline"
           >
             Create account
           </Link>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

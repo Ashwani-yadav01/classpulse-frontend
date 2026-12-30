@@ -13,12 +13,14 @@
     "@stomp/stompjs": "^7.5.0",
     "axios": "^1.20.0",
     "canvas-confetti": "^1.9.4",
+    "framer-motion": "^15.0.3",
     "jsqr": "^1.4.0",
     "lucide-react": "^1.61.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.4",
-    "sockjs-client": "^1.6.1"
+    "sockjs-client": "^1.6.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
